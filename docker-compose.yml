@@ -1,0 +1,39 @@
+# Production stack. `./deploy.sh` syncs this repository to the homelab
+# (LXC 130, ~/portafolio) and runs `docker compose up -d --build` there; locally,
+# `pnpm dev` is the way to run the site.
+name: portafolio
+
+services:
+    portafolio:
+        build: .
+        image: portafolio:latest
+        # A contract with another stack: the Cloudflare tunnel in ~/cloudflare
+        # joins the `deploy` network and reaches the site as
+        # http://portafolio:3000. Renaming the container breaks the tunnel, and
+        # the failure shows up far from the change that caused it.
+        container_name: portafolio
+        restart: unless-stopped
+        # Spotify, Resend and SITE_URL. The site runs without them, just with
+        # the planet idle and the contact form pointing to email.
+        env_file:
+            - path: .env
+              required: false
+        ports:
+            # LAN preview only; the public site goes out through the tunnel.
+            - "8080:3000"
+        healthcheck:
+            test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/robots.txt"]
+            interval: 30s
+            timeout: 5s
+            start_period: 15s
+            # Probe often while starting, so a deploy knows in seconds.
+            start_interval: 2s
+            retries: 3
+        networks:
+            - deploy
+
+networks:
+    deploy:
+        # Created once on the server and shared with cloudflared; deploy.sh
+        # creates it if it is missing.
+        external: true
