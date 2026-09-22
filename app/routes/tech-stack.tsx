@@ -1,12 +1,7 @@
-import { useOutletContext } from "react-router";
-import { type Dispatch, type SetStateAction, useEffect } from "react";
-import { Navbar } from "~/components";
+import { redirect } from "react-router";
+import type { Route } from "./+types/tech-stack";
 
-export default function TechStack() {
-    const { setCommand } = useOutletContext<{ setCommand: Dispatch<SetStateAction<string>> }>();
-    useEffect(() => setCommand("touch ./tech-stack.md"));
-
-    return <main>
-        <Navbar className=""/>
-    </main>;
+// The stack now lives next to the projects; keep old links (and ?t=) working.
+export function loader({ request }: Route.LoaderArgs) {
+    return redirect(`/projects${new URL(request.url).search}`, 301);
 }

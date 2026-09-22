@@ -1,156 +1,351 @@
-import { useOutletContext } from "react-router";
-import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
-import { SiCodewars, SiDiscord, SiGithub, SiCodepen } from "react-icons/si";
-import { IoLocationSharp, IoAt, IoPaperPlane } from "react-icons/io5";
-import { BsFillTelephoneFill } from "react-icons/bs";
-import { motion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { useAnimate } from "motion/react-mini";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import type { IconType } from "react-icons";
+import {
+    PiCheck,
+    PiDiscordLogo,
+    PiEnvelopeSimple,
+    PiGithubLogo,
+    PiInstagramLogo,
+    PiLinkedinLogo,
+    PiMapPin,
+    PiSpotifyLogo,
+    PiSword,
+} from "react-icons/pi";
+import { data, useBeforeUnload, useBlocker, useFetcher } from "react-router";
+import { MdHeading } from "~/components/md-heading";
+import { handleContact } from "~/lib/contact.server";
+import { collapseTransition, easeOut, rise, staggerFast } from "~/lib/motion";
+import { motionPaused } from "~/lib/theme";
+import { pageMeta, profile, socials, type RouteHandle, type SocialId } from "~/lib/site";
+import type { Route } from "./+types/contact";
+
+export const handle: RouteHandle = { command: "vim ./contact.md" };
+
+export const meta: Route.MetaFunction = (args) =>
+    pageMeta("Contact", "Write to Juan Manuel about work, collaborations or anything code related.", args);
+
+export async function action({ request }: Route.ActionArgs) {
+    const result = await handleContact(await request.formData());
+    return data(result, { status: result.ok ? 200 : result.fieldErrors ? 400 : 502 });
+}
 
 export default function Contact() {
-    const { setCommand } = useOutletContext<{ setCommand: Dispatch<SetStateAction<string>> }>();
-    const [state, setState] = useState<number>(0);
+    const fetcher = useFetcher<typeof action>();
+    const form = useRef<HTMLFormElement>(null);
+    const busy = fetcher.state !== "idle";
+    const result = fetcher.data;
+    const fieldErrors = result && !result.ok ? (result.fieldErrors ?? {}) : {};
+    const [dirty, setDirty] = useState(false);
+    const [sent, setSent] = useState(false);
 
-    useEffect(() => setCommand("mailto me@dawnt-lab.dev"));
-    return <div id="contact-me" className="file">
-        <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.3 }}
-        >
-            Contact Me
-        </motion.h1>
-        <div className="container">
-            <div className="left">
-                <form onSubmit={() => { }}>
-                    <motion.input
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3, duration: 0.35 }}
-                        type="text" name="name" id="name"
-                        placeholder="Name"
-                        autoComplete="off" spellCheck="false"
-                        required
-                    />
-                    <motion.input
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.4, duration: 0.35 }}
-                        type="email" name="email" id="email"
-                        placeholder="Email"
-                        autoComplete="off" spellCheck="false"
-                        required
-                    />
-                    <motion.textarea
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5, duration: 0.35 }}
-                        name="messages" id="message" placeholder="Message"
-                        rows={10} style={{ minHeight: "13.125rem" }}
-                        required
-                    />
-                    <motion.button
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.6, duration: 0.35 }}
-                        style={{ backgroundColor: state === 200 ? "#42bf6e" : state !== 0 ? "#ee3f5e" : undefined }}
-                        type="submit"
-                        className={state === 0 ? "active-hover" : undefined}
-                    >
-                        {
-                            state === 200 ? (
-                                <>
-                                    Success
-                                </>
-                            ) : state === 0 ? (
-                                <>
-                                    <IoPaperPlane />
-                                    <span>Send</span>
-                                </>
-                            ) : (
-                                <>
-                                    Error
-                                </>
-                            )
-                        }
-                    </motion.button>
-                </form>
-            </div>
-            <div className="right">
-                <motion.ul
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4, duration: 0.35 }}
-                    className="contact-list"
-                >
-                    <li>
-                        <IoLocationSharp />
-                        <span> CDMX, México</span>
-                    </li>
-                    <li>
-                        <BsFillTelephoneFill />
-                        <span> UNKNOWN</span>
-                    </li>
-                    <li>
-                        <IoAt />
-                        <span>
-                            <a href="mailto:dawntdev@gmail.com" title="Send me an email">dawntdev@gmail.com</a>
-                        </span>
-                    </li>
-                </motion.ul>
-                <motion.hr
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.75, duration: 0.35 }}
-                />
-                <motion.ul
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5, duration: 0.35 }}
-                    className="social-media-list"
-                >
-                    <li>
-                        <motion.a
-                            whileHover={{ boxShadow: "0 0 0 3px #3b50ce, 0 0 0 5px #000" }}
-                            href="https://github.com/DawntDev" target="_blank" rel="noopener noreferrer"
-                        >
-                            <SiGithub />
-                        </motion.a>
-                    </li>
-                    <li>
-                        <motion.a
-                            whileHover={{ boxShadow: "0 0 0 3px #3b50ce, 0 0 0 5px #000" }}
-                            href="https://discord.gg/mexicodev" target="_blank" rel="noopener noreferrer">
-                            <SiDiscord />
-                        </motion.a>
-                    </li>
-                    <li>
-                        <motion.a
-                            whileHover={{ boxShadow: "0 0 0 3px #3b50ce, 0 0 0 5px #000" }}
-                            href="https://www.codewars.com/users/Dawnt" target="_blank" rel="noopener noreferrer">
-                            <SiCodewars />
-                        </motion.a>
-                    </li>
-                    <li>
-                        <motion.a
-                            whileHover={{ boxShadow: "0 0 0 3px #3b50ce, 0 0 0 5px #000" }}
-                            href="https://codepen.io/DawntDev" target="_blank" rel="noopener noreferrer">
-                            <SiCodepen />
-                        </motion.a>
-                    </li>
-                </motion.ul>
-                <motion.hr
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.75, duration: 0.35 }}
-                />
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6, duration: 0.35 }}
-                    className="copyright"
-                >
-                    &copy; 2022 - DawntDev
-                </motion.div>
-            </div>
+    useEffect(() => {
+        if (fetcher.state !== "idle" || !result) return;
+        if (result.ok) {
+            setSent(true);
+            setDirty(false);
+        } else {
+            form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+        }
+    }, [fetcher.state, result]);
+
+    // Don't lose a half-written message to a stray click or tab close.
+    useBeforeUnload(useCallback((event) => dirty && event.preventDefault(), [dirty]));
+    const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname);
+    useEffect(() => {
+        if (blocker.state !== "blocked") return;
+        if (window.confirm("Discard the message you started?")) blocker.proceed();
+        else blocker.reset();
+    }, [blocker]);
+
+    return (
+        <div className="grid gap-12 xl:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] xl:gap-16">
+            <m.section variants={rise}>
+                <MdHeading level={1}>Contact me</MdHeading>
+                <p className="mt-4 max-w-[52ch] leading-relaxed text-muted">
+                    Work, collaborations, a question about one of my projects, or just to say hi.
+                </p>
+
+                <p role="status" className="sr-only">{sent ? "Message sent. Thanks for writing." : ""}</p>
+                {/* The form steps aside for the confirmation, and comes back for another message. */}
+                <AnimatePresence mode="wait" initial={false}>
+                    {sent ? (
+                        <Sent key="sent" onWriteAnother={() => setSent(false)} />
+                    ) : (
+                        <m.div key="form" {...swap}>
+                            <fetcher.Form ref={form} method="post" noValidate onInput={() => setDirty(true)} className="mt-8 grid gap-6">
+                                <Field label="Name" name="name" autoComplete="name" required maxLength={100} error={fieldErrors.name} attempt={result} />
+                                <Field label="Email" name="email" type="email" autoComplete="email" spellCheck={false} required error={fieldErrors.email} attempt={result} />
+                                <Field label="Message" name="message" multiline rows={6} required maxLength={5000} error={fieldErrors.message} attempt={result} />
+
+                                <div hidden>
+                                    <label>
+                                        Leave this empty
+                                        <input name="company" tabIndex={-1} autoComplete="off" />
+                                    </label>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                                    <m.button
+                                        type="submit"
+                                        disabled={busy}
+                                        whileTap={{ transform: "scale(0.97)" }}
+                                        className="relative min-w-40 overflow-hidden border border-ink px-5 py-2.5 font-mono text-sm transition-[background-color,color] duration-150 hover:bg-ink hover:text-paper disabled:opacity-60"
+                                    >
+                                        <AnimatePresence mode="popLayout" initial={false}>
+                                            <m.span
+                                                key={busy ? "busy" : "idle"}
+                                                initial={{ opacity: 0, transform: "translateY(100%)" }}
+                                                animate={{ opacity: 1, transform: "translateY(0%)" }}
+                                                exit={{ opacity: 0, transform: "translateY(-100%)" }}
+                                                transition={{ duration: 0.18, ease: easeOut }}
+                                                className="block"
+                                            >
+                                                {busy ? "Sending…" : "Send message"}
+                                            </m.span>
+                                        </AnimatePresence>
+                                    </m.button>
+                                    <AnimatePresence initial={false}>
+                                        {result && !result.ok && result.formError ? (
+                                            <m.p
+                                                role="alert"
+                                                initial={{ opacity: 0, transform: "translateY(4px)" }}
+                                                animate={{ opacity: 1, transform: "translateY(0px)" }}
+                                                exit={{ opacity: 0 }}
+                                                className="text-sm text-danger"
+                                            >
+                                                {result.formError} Email me at{" "}
+                                                <a href={`mailto:${profile.email}`} className="underline">{profile.email}</a>.
+                                            </m.p>
+                                        ) : null}
+                                    </AnimatePresence>
+                                </div>
+                            </fetcher.Form>
+                        </m.div>
+                    )}
+                </AnimatePresence>
+            </m.section>
+
+            <m.aside variants={rise} aria-labelledby="elsewhere" className="xl:pt-16">
+                <h2 id="elsewhere" className="font-mono text-xs text-muted">elsewhere</h2>
+                {/* One row of marks: the name of each place is in its label, not beside it. */}
+                <m.ul variants={staggerFast} className="mt-4 -ml-2 flex flex-wrap items-center">
+                    <m.li variants={rise} className="mr-3">
+                        <Mark href={`mailto:${profile.email}`} label={`Email ${profile.email}`} title={profile.email} icon={PiEnvelopeSimple} />
+                    </m.li>
+                    {socials.map((social) => (
+                        <m.li key={social.id} variants={rise}>
+                            <Mark href={social.href} label={social.label} title={social.label} icon={marks[social.id]} external />
+                        </m.li>
+                    ))}
+                </m.ul>
+
+                <m.p variants={rise} className="mt-5 flex items-center gap-2 text-muted">
+                    <PiMapPin aria-hidden className="size-4 shrink-0" />
+                    {profile.location}
+                </m.p>
+            </m.aside>
         </div>
-    </div>
+    );
+}
+
+const marks: Record<SocialId, IconType> = {
+    github: PiGithubLogo,
+    linkedin: PiLinkedinLogo,
+    instagram: PiInstagramLogo,
+    spotify: PiSpotifyLogo,
+    discord: PiDiscordLogo,
+    // Phosphor has no Codewars mark, and its katas are sword work anyway.
+    codewars: PiSword,
+};
+
+/** A place to find me, drawn as its mark, with its name on hover. */
+function Mark({
+    href,
+    label,
+    title,
+    icon: Icon,
+    external,
+}: {
+    href: string;
+    label: string;
+    title: string;
+    icon: IconType;
+    external?: boolean;
+}) {
+    const { hovered, handlers } = useHover();
+
+    return (
+        <span className="relative flex">
+            <m.a
+                href={href}
+                aria-label={label}
+                {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+                {...handlers}
+                whileHover={{ transform: "translateY(-2px)" }}
+                whileTap={{ transform: "scale(0.94)" }}
+                transition={{ duration: 0.15, ease: easeOut }}
+                className="flex size-9 items-center justify-center text-muted transition-colors duration-150 hover:text-ink"
+            >
+                <Icon aria-hidden className="size-6" />
+            </m.a>
+            <Tooltip label={title} open={hovered} />
+        </span>
+    );
+}
+
+/** Only a mouse asks what an icon is; a finger has already tapped it. */
+function useHover() {
+    const [hovered, setHovered] = useState(false);
+    return {
+        hovered,
+        handlers: {
+            onPointerEnter: (event: PointerEvent) => {
+                if (event.pointerType === "mouse") setHovered(true);
+            },
+            onPointerLeave: () => setHovered(false),
+            onFocus: () => setHovered(true),
+            onBlur: () => setHovered(false),
+        },
+    };
+}
+
+/**
+ * The name of a mark, popping out from underneath it. Hidden from assistive
+ * technology: the control it belongs to already carries the same name.
+ */
+function Tooltip({ label, open }: { label: string; open: boolean }) {
+    return (
+        <span aria-hidden="true" className="pointer-events-none absolute top-full left-1/2 z-20 mt-1 -translate-x-1/2">
+            <AnimatePresence>
+                {open ? (
+                    <m.span
+                        initial={{ opacity: 0, transform: "translateY(-5px) scale(0.9)" }}
+                        animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
+                        exit={{ opacity: 0, transform: "translateY(-3px) scale(0.95)", transition: { duration: 0.12, ease: easeOut } }}
+                        transition={{ type: "spring", duration: 0.32, bounce: 0.36 }}
+                        className="relative block origin-top rounded-lg bg-ink px-2 py-1.5 font-mono text-[0.6875rem] leading-none whitespace-nowrap text-paper shadow-lg shadow-ink/20 before:absolute before:-top-[3px] before:left-1/2 before:size-2 before:-translate-x-1/2 before:rotate-45 before:rounded-[2px] before:bg-ink before:content-['']"
+                    >
+                        {label}
+                    </m.span>
+                ) : null}
+            </AnimatePresence>
+        </span>
+    );
+}
+
+const swap = {
+    initial: { opacity: 0, transform: "translateY(8px)" },
+    animate: { opacity: 1, transform: "translateY(0px)", transition: { duration: 0.24, ease: easeOut } },
+    exit: { opacity: 0, transform: "translateY(-8px)", transition: { duration: 0.15, ease: easeOut } },
+} as const;
+
+function Sent({ onWriteAnother }: { onWriteAnother: () => void }) {
+    return (
+        <m.div {...swap} className="mt-8 border-t border-line pt-8">
+            <m.span
+                aria-hidden="true"
+                initial={{ opacity: 0, transform: "scale(0.9)" }}
+                animate={{ opacity: 1, transform: "scale(1)" }}
+                transition={{ type: "spring", duration: 0.45, bounce: 0.3, delay: 0.1 }}
+                className="flex size-10 items-center justify-center border border-ink"
+            >
+                <PiCheck className="size-5" />
+            </m.span>
+            <h2 className="mt-5 text-2xl font-light tracking-tight">Message sent</h2>
+            <p className="mt-2 max-w-[44ch] leading-relaxed text-muted">
+                Thanks for writing. I read everything and usually answer within a few days.
+            </p>
+            <button
+                type="button"
+                onClick={onWriteAnother}
+                className="mt-6 font-mono text-sm underline-offset-4 hover:underline"
+            >
+                Write another message
+            </button>
+        </m.div>
+    );
+}
+
+type FieldProps = {
+    label: string;
+    name: string;
+    error?: string;
+    /** The last submission result; a new one shakes the field again if it is still wrong. */
+    attempt?: unknown;
+    multiline?: boolean;
+    type?: string;
+    autoComplete?: string;
+    required?: boolean;
+    maxLength?: number;
+    rows?: number;
+    spellCheck?: boolean;
+};
+
+function Field({ label, name, error, attempt, multiline, rows, type = "text", ...props }: FieldProps) {
+    const id = `contact-${name}`;
+    const errorId = `${id}-error`;
+    const [focused, setFocused] = useState(false);
+    const [scope, animate] = useAnimate();
+    const reduceMotion = useReducedMotion();
+
+    // A short shake says "this one" when a submission comes back with an error here.
+    useEffect(() => {
+        if (!error || !attempt || reduceMotion || motionPaused()) return;
+        animate(
+            scope.current,
+            { transform: ["translateX(0px)", "translateX(-6px)", "translateX(5px)", "translateX(-3px)", "translateX(0px)"] },
+            { duration: 0.32, ease: easeOut },
+        );
+    }, [error, attempt, animate, scope, reduceMotion]);
+
+    const control = {
+        id,
+        name,
+        onFocus: () => setFocused(true),
+        onBlur: () => setFocused(false),
+        "aria-invalid": error ? true : undefined,
+        "aria-describedby": error ? errorId : undefined,
+        className:
+            "block w-full border border-line bg-paper px-3 py-2.5 text-base transition-colors duration-150 focus:border-ink focus-visible:outline-none aria-invalid:border-danger",
+    };
+
+    return (
+        <div className="grid gap-2">
+            <label htmlFor={id} className={`font-mono text-xs transition-colors duration-150 ${focused ? "text-ink" : "text-muted"}`}>
+                {label}
+            </label>
+            <div ref={scope} className="relative">
+                {multiline ? (
+                    <textarea {...props} {...control} rows={rows} className={`${control.className} resize-y`} />
+                ) : (
+                    <input {...props} {...control} type={type} />
+                )}
+                {/* Focus underline, drawn from the left. */}
+                <m.span
+                    aria-hidden="true"
+                    initial={false}
+                    animate={{ transform: focused ? "scaleX(1)" : "scaleX(0)" }}
+                    transition={{ duration: 0.22, ease: easeOut }}
+                    className={`pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left ${error ? "bg-danger" : "bg-ink"}`}
+                />
+            </div>
+            <AnimatePresence initial={false}>
+                {error ? (
+                    <m.p
+                        key="error"
+                        id={errorId}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={collapseTransition}
+                        className="overflow-hidden text-sm text-danger"
+                    >
+                        {error}
+                    </m.p>
+                ) : null}
+            </AnimatePresence>
+        </div>
+    );
 }

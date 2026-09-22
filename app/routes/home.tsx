@@ -1,81 +1,154 @@
+import { m } from "motion/react";
+import type { IconType } from "react-icons";
+import { PiArrowRight, PiGithubLogo, PiInstagramLogo, PiLinkedinLogo, PiSpotifyLogo } from "react-icons/pi";
+import { Link } from "react-router";
+import { MdHeading } from "~/components/md-heading";
+import { easeOut, rise, stagger } from "~/lib/motion";
+import { pageMeta, profile, socials, type RouteHandle, type SocialId } from "~/lib/site";
 import type { Route } from "./+types/home";
-import { useEffect, type Dispatch, type SetStateAction } from "react";
-import { useOutletContext } from "react-router";
-import {
-    AiFillGithub,
-    AiFillLinkedin,
-    AiFillInstagram, AiFillSpotify
-} from "react-icons/ai";
-import { Navbar } from "~/components";
 
-export function meta({ }: Route.MetaArgs) {
-    return [
-        { title: "New React Router App" },
-        { name: "description", content: "Welcome to React Router!" },
-    ];
-}
+export const handle: RouteHandle = { command: "cat ./about-me.md" };
+
+export const meta: Route.MetaFunction = (args) =>
+    pageMeta(
+        profile.name,
+        "Juan Manuel (Dawnt), software developer from Mexico studying at UNAM. Python, TypeScript, LLM agents and data acquisition for Formula SAE.",
+        args,
+    );
+
+const socialIcons: Partial<Record<SocialId, IconType>> = {
+    github: PiGithubLogo,
+    linkedin: PiLinkedinLogo,
+    instagram: PiInstagramLogo,
+    spotify: PiSpotifyLogo,
+};
+
+const craft = [
+    {
+        area: "backend",
+        body:
+            "Python and FastAPI: REST APIs, PostgreSQL through SQLAlchemy, services that talk over events instead of calling each other, and scrapers that keep a catalog current. Docker on Linux, on a homelab I run myself.",
+    },
+    {
+        area: "agents",
+        body:
+            "LLM pipelines that have to return something a program can use: LangGraph graphs, Pydantic schemas, retrieval over documents and code, and the price of a job quoted before it runs.",
+    },
+    {
+        area: "embedded",
+        body:
+            "ESP32 firmware in C++ for the sensors on a Formula SAE car, over CAN, I²C and UART, calibrated so that a number on a screen means volts or degrees.",
+    },
+    {
+        area: "interfaces",
+        body:
+            "TypeScript, React Router and Tailwind for the tools that read all of that back: the dashboards my team plans testing on, and this site.",
+    },
+];
+
+const involvements = [
+    {
+        name: "MexicoDev",
+        logo: "/img/mexicodev.webp",
+        href: "https://discord.gg/mexicodev",
+        body: "A Mexican developer community where I help people with programming questions and contribute to its open-source projects.",
+    },
+    {
+        name: "UNAM Motorsports",
+        logo: "/img/motorsports.webp",
+        href: "/motorsports",
+        body: "UNAM’s Formula SAE team. I lead data acquisition: CRONOS, the platform we run test campaigns on, and the ESP32 benches that test the car’s subsystems.",
+    },
+];
 
 export default function Home() {
-    const { setCommand } = useOutletContext<{ setCommand: Dispatch<SetStateAction<string>> }>()
-    useEffect(() => setCommand("touch ./about-me.md"));
+    return (
+        <article className="max-w-[68ch]">
+            <m.div variants={rise}>
+                <MdHeading>Who am I?</MdHeading>
+            </m.div>
+            <m.p variants={rise} className="mt-5 text-lg leading-relaxed text-pretty">
+                Hi, I’m <strong className="font-semibold">Juan Manuel</strong>, also known as{" "}
+                <strong className="font-semibold">{profile.handle}</strong> online. I’m a software developer from Mexico,
+                studying at <abbr title="Universidad Nacional Autónoma de México">UNAM</abbr>. I like solving problems and
+                puzzles, especially the ones that end in code, and I try to help others whenever I can. As part of a
+                developer community, I help young people get into programming and work through their first questions.
+            </m.p>
 
-    return <main>
-        <header>
-            <h1 className="font-extralight text-3xl xl:text-6xl -ml-[0.15rem]">Juan Manuel</h1>
-            <h3 className="font-normal text-xs">Software Developer</h3>
-        </header>
-        <section className="flex flex-col sm:flex-row mt-4 justify-around flex-wrap">
-            <div className="w-full sm:w-1/3 mb-4 sm:mb-0">
-                <Navbar className="w-full mb-2" />
-            </div>
-            <div className="w-full sm:w-2/3 overflow-y-auto lg:overflow-y-hidden max-h-[28rem] md:max-h-[33rem] pr-2">
-                <h2 className="text-4xl font-light">Who I am?</h2>
-                <p className="text-base sm:text-lg text-justify mt-4 sm:mt-0">
-                    Hello, my name is <strong>Juan Manuel</strong>, also known as <strong>Dawnt</strong> on the internet. I am a passionate Mexican <strong>Software Developer</strong> currently studying at <strong><abbr title="Universidad Nacional Autónoma de México">UNAM</abbr></strong>. I strive to excel in everything I do and always aim to <strong>help others</strong> whenever possible. My love for <strong>solving problems</strong> and <strong>puzzles</strong>, especially those involving <strong>programming</strong>, drives me every day. As an active member of a <strong>developer community</strong>, I am dedicated to promoting programming among young people, assisting them with their questions and challenges in this fascinating world of computers.
-                </p>
-                <div className="flex flex-row w-full justify-start mt-4 mb-8 items-center gap-x-4">
-                    <a href="https://github.com/DawntDev" target="_blank" rel="noopener noreferrer" className="hover:scale-110 transition-transform ease-out">
-                        <AiFillGithub id="github" className="w-8 h-8" />
-                    </a>
-                    <a href="https://www.linkedin.com/in/juan-manuel-h-823274346/" target="_blank" rel="noopener noreferrer" className="hover:scale-110 transition-transform ease-out">
-                        <AiFillLinkedin id="linkedin" className="w-8 h-8" />
-                    </a>
+            <m.ul variants={stagger} className="mt-6 flex items-center gap-2" aria-label="Profiles">
+                {socials.map(({ id, label, href }) => {
+                    const Icon = socialIcons[id];
+                    return Icon ? (
+                        <m.li key={id} variants={rise}>
+                            <m.a
+                                href={href}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={label}
+                                whileHover={{ transform: "translateY(-2px)" }}
+                                whileTap={{ transform: "scale(0.94)" }}
+                                transition={{ duration: 0.15, ease: easeOut }}
+                                className="-m-1 flex size-10 items-center justify-center"
+                            >
+                                <Icon aria-hidden className="size-7" />
+                            </m.a>
+                        </m.li>
+                    ) : null;
+                })}
+            </m.ul>
 
-                    <a href="https://www.instagram.com/dawntdev" target="_blank" rel="noopener noreferrer" className="hover:scale-110 transition-transform ease-out">
-                        <AiFillInstagram id="instagram" className="w-8 h-8" />
-                    </a>
-                    <a href="https://open.spotify.com/user/jmanuelhv9?si=48fa758aa0b34529" target="_blank" rel="noopener noreferrer" className="hover:scale-110 transition-transform ease-out">
-                        <AiFillSpotify id="spotify" className="w-8 h-8" />
-                    </a>
-                </div>
-                <h3 className="text-4xl font-light mb-4">Member of</h3>
-                <div className="w-full flex flex-col sm:flex-row justify-around items-center gap-y-8 sm:gap-0">
-                    <a href="https://mexicodev.org/" target="_blank" rel="noopener noreferrer">
-                        <div className="flex flex-col items-center justify-center">
-                            <div className="w-24 h-24 rounded-full overflow-hidden outline outline-neutral-950">
-                                <img
-                                    src="./img/mexicodev.webp"
-                                    alt="MexicoDev"
-                                    className="w-full h-full object-cover"
-                                />
+            <m.div variants={rise}>
+                <MdHeading className="mt-16">What I build</MdHeading>
+            </m.div>
+            <m.dl variants={stagger} className="mt-6 divide-y divide-line border-y border-line">
+                {craft.map((item) => (
+                    <m.div key={item.area} variants={rise} className="grid gap-1 py-4 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-6">
+                        <dt className="font-mono text-sm text-muted">{item.area}</dt>
+                        <dd className="leading-relaxed text-pretty">{item.body}</dd>
+                    </m.div>
+                ))}
+            </m.dl>
+
+            <m.div variants={rise}>
+                <MdHeading className="mt-16">Right now</MdHeading>
+            </m.div>
+            <m.ul variants={stagger} className="mt-6 grid gap-8 sm:grid-cols-2">
+                {involvements.map((item) => {
+                    const external = item.href.startsWith("http");
+                    return (
+                        <m.li key={item.name} variants={rise} className="flex gap-4">
+                            <span
+                                aria-hidden="true"
+                                className="mt-1 size-9 shrink-0 ink-mask"
+                                style={{ "--mask": `url(${item.logo})` } as React.CSSProperties}
+                            />
+                            <div>
+                                <h3 className="text-lg">
+                                    {external ? (
+                                        <a href={item.href} target="_blank" rel="noreferrer" className="hover:underline">
+                                            {item.name}
+                                        </a>
+                                    ) : (
+                                        <Link to={item.href} className="hover:underline">{item.name}</Link>
+                                    )}
+                                </h3>
+                                <p className="mt-1 leading-relaxed text-muted">{item.body}</p>
                             </div>
-                            <h5 className="font-bold mt-2 text-lg">MexicoDev</h5>
-                        </div>
-                    </a>
-                    <a href="https://unam.pro/" target="_blank" rel="noopener noreferrer">
-                        <div className="flex flex-col items-center justify-center">
-                            <div className="w-28 h-24 overflow-hidden">
-                                <img
-                                    src="./img/motorsports.webp"
-                                    alt="UNAM Motorsports"
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
-                            <h5 className="font-bold mt-2 text-lg">UNAM Motorsports</h5>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </section>
-    </main>
+                        </m.li>
+                    );
+                })}
+            </m.ul>
+
+            <m.p variants={rise} className="mt-16 flex flex-wrap gap-x-8 gap-y-3 font-mono text-sm">
+                <Link to="/trajectory" className="group inline-flex items-center gap-1 underline-offset-4 hover:underline">
+                    How I got here
+                    <PiArrowRight aria-hidden className="transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
+                </Link>
+                <Link to="/contact" className="group inline-flex items-center gap-1 underline-offset-4 hover:underline">
+                    Write to me
+                    <PiArrowRight aria-hidden className="transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
+                </Link>
+            </m.p>
+        </article>
+    );
 }

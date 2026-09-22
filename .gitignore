@@ -4,3 +4,12 @@
 # React Router
 /.react-router/
 /build/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# CAD exports: only the sampled point cloud in public/models belongs here.
+*.stl
+*.STL

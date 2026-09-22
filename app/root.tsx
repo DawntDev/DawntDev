@@ -1,27 +1,53 @@
+import { LazyMotion, MotionConfig } from "motion/react";
+import { useSyncExternalStore } from "react";
 import {
     isRouteErrorResponse,
     Links,
     Meta,
     Outlet,
     Scripts,
-    ScrollRestoration
+    ScrollRestoration,
+    useLocation,
+    useMatches,
 } from "react-router";
-
 import type { Route } from "./+types/root";
-import stylesheet from "./app.css?url";
-import { Display, EntryFrame, Cmd } from "./components";
-import { useState } from "react";
+import "./app.css";
+import { Intro } from "./components/intro";
+import { NowPlayingProvider } from "./components/planet/now-playing-context";
+import { Shell } from "./components/shell";
+import { personSchema, type RouteHandle } from "./lib/site";
+import { easeOut } from "./lib/motion";
+import { siteOrigin } from "./lib/seo.server";
+import { bootScript, motionPaused, subscribeToMotionSetting } from "./lib/theme";
+
+/** Where the site is served from, for canonical links and share cards. */
+export function loader({ request }: Route.LoaderArgs) {
+    return { origin: siteOrigin(request) };
+}
+
+/** The origin cannot change between navigations, so never ask the server again. */
+export const shouldRevalidate = () => false;
 
 export const links: Route.LinksFunction = () => [
-    { rel: "stylesheet", href: stylesheet },
+    { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+    { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
+    { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+    { rel: "preload", href: "/fonts/NeueMontreal-Normal.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+    { rel: "preload", href: "/fonts/NeueMontreal-ExtraLight.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+    { rel: "preload", href: "/fonts/NeueMontrealMono-Normal.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en">
+        // The boot script adds the theme class before React hydrates.
+        <html lang="en" suppressHydrationWarning>
             <head>
                 <meta charSet="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <meta name="color-scheme" content="light dark" />
+                <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
+                <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
+                <script dangerouslySetInnerHTML={{ __html: bootScript }} />
                 <Meta />
                 <Links />
             </head>
@@ -34,43 +60,55 @@ export function Layout({ children }: { children: React.ReactNode }) {
     );
 }
 
-export default function App() {
-    const [command, setCommand] = useState<string>("");
+const loadMotionFeatures = () => import("./lib/motion-features").then((module) => module.default);
 
-    return <div className="w-screen h-screen p-common">
-        <EntryFrame />
-        <Display>
-            <Cmd command={command} />
-            <Outlet context={{ setCommand }} />
-        </Display>
-    </div>;
+export default function App({ loaderData }: Route.ComponentProps) {
+    const { pathname } = useLocation();
+    const paused = useSyncExternalStore(subscribeToMotionSetting, motionPaused, () => false);
+    const handle = useMatches()
+        .map((match) => match.handle as RouteHandle | undefined)
+        .findLast((candidate) => candidate?.command);
+    const command = typeof handle?.command === "function" ? handle.command(pathname) : handle?.command ?? "ls";
+
+    return (
+        <LazyMotion features={loadMotionFeatures} strict>
+            {/* Reduced motion (or the motion switch) keeps fades and drops movement. */}
+            <MotionConfig reducedMotion={paused ? "always" : "user"} transition={{ duration: 0.24, ease: easeOut }}>
+                <NowPlayingProvider>
+                    <script
+                        type="application/ld+json"
+                        // Escaped so no value can close the tag early.
+                        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema(loaderData.origin)).replace(/</g, "\\u003c") }}
+                    />
+                    <Intro />
+                    <Shell command={command}>
+                        <Outlet />
+                    </Shell>
+                </NowPlayingProvider>
+            </MotionConfig>
+        </LazyMotion>
+    );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-    let message = "Oops!";
-    let details = "An unexpected error occurred.";
+    let title = "Something broke";
+    let details = "An unexpected error occurred. Reloading the page usually helps.";
     let stack: string | undefined;
 
     if (isRouteErrorResponse(error)) {
-        message = error.status === 404 ? "404" : "Error";
-        details =
-            error.status === 404
-                ? "The requested page could not be found."
-                : error.statusText || details;
-    } else if (import.meta.env.DEV && error && error instanceof Error) {
+        title = `${error.status}`;
+        details = error.statusText || details;
+    } else if (import.meta.env.DEV && error instanceof Error) {
         details = error.message;
         stack = error.stack;
     }
 
     return (
-        <main className="pt-16 p-4 container mx-auto">
-            <h1>{message}</h1>
-            <p>{details}</p>
-            {stack && (
-                <pre className="w-full p-4 overflow-x-auto">
-                    <code>{stack}</code>
-                </pre>
-            )}
+        <main className="mx-auto max-w-3xl p-frame font-mono text-sm">
+            <h1 className="text-2xl">{title}</h1>
+            <p className="mt-4 text-muted">{details}</p>
+            <a href="/" className="mt-6 inline-block underline">cd ~</a>
+            {stack ? <pre className="mt-6 overflow-x-auto text-xs">{stack}</pre> : null}
         </main>
     );
 }

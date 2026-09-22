@@ -1,4 +1,10 @@
+.git
+.agents
 .react-router
+.env
+.env.*
 build
 node_modules
 README.md
+deploy.sh
+docker-compose.yml
