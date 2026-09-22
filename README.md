@@ -21,7 +21,7 @@
     <!-- Programming Languages -->
     <!-- Code -->
     <a href="https://github.com/DawntDev?tab=repositories" target="_blank"><img alt="Code"
-                    src="https://img.shields.io/badge/-> code-000000?style=flat-square">
+                    src="https://img.shields.io/badge/-%3E%20code-000000?style=flat-square">
     </a>
     <!-- HTML -->
     <a href="https://github.com/DawntDev?tab=repositories" target="_blank"><img alt="HTML"
@@ -34,6 +34,7 @@
     <!-- JavaScript -->
     <a href="https://github.com/DawntDev?tab=repositories&q=&type=&language=javascript&sort=" target="_blank"><img alt="JavaScript"
                     src="https://img.shields.io/badge/-JavaScript-F7DF1E?style=flat-square&logo=JavaScript&logoColor=white">
+    </a>
     <!-- TypeScript -->
     <a href="https://github.com/DawntDev?tab=repositories&q=&type=&language=typescript&sort=" target="_blank"><img alt="TypeScript"
                     src="https://img.shields.io/badge/-TypeScript-3178C6?style=flat-square&logo=TypeScript&logoColor=white">
@@ -58,9 +59,14 @@
 <!-- Activity Widget -->
 <div align="center">
     <img alt="Dawnt GitHub Stats" width="400px"
-        src="https://github-readme-stats.vercel.app/api?username=DawntDev&show_icons=true&theme=github_dark" />
-    <img alt="Dawnt GitHub Stats" width="400px"
-        src="https://github-readme-stats.vercel.app/api/wakatime?username=Dawnt&show_icons=true&layout=compact&theme=github_dark&range=last_7_days" />
+        src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=DawntDev&theme=github_dark" />
+    <img alt="Dawnt Top Languages" width="400px"
+        src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=DawntDev&theme=github_dark" />
+    <br>
+    <!-- WakaTime -->
+    <a href="https://wakatime.com/@Dawnt" target="_blank"><img alt="Dawnt WakaTime"
+            src="https://wakatime.com/badge/user/6e7823ca-a25b-4e73-bbae-d8da16d57b28.svg?style=flat-square">
+    </a>
 </div>
 <br>
 
@@ -72,11 +78,11 @@
                 src="https://img.shields.io/badge/-Discord-5865F2?style=flat-square&logo=Discord&logoColor=white">
         </a>
         <!-- Spotify -->
-        <a href="https://open.spotify.com/playlist/6eDl0FX1pNcaFXgYIBOobX?si=aewrQ2nJTuSgkMSip3d8-Q&utm_source=copy-link" target="_blank"><img alt="Spotify"
+        <a href="https://open.spotify.com/playlist/6eDl0FX1pNcaFXgYIBOobX" target="_blank"><img alt="Spotify"
                 src="https://img.shields.io/badge/-Spotify-1DB954?style=flat-square&logo=Spotify&logoColor=white">
         </a>
         <!-- Linkedin -->
-        <a href="#" target="_blank"><img alt="Linkedin"
+        <a href="https://www.linkedin.com/in/juan-manuel-h-823274346/" target="_blank"><img alt="Linkedin"
                 src="https://img.shields.io/badge/-Linkedin-0A66C2?style=flat-square&logo=Linkedin&logoColor=white">
         </a>
         <!-- CodeWars -->
@@ -103,20 +109,20 @@
 <!-- Repositories -->
 <p align="center">
     <a href="https://github.com/DawntDev/HTML-Render">
-        <img src="https://github-readme-stats.vercel.app/api/pin/?username=DawntDev&repo=HTML-Render&theme=github_dark" />
+        <img alt="HTML-Render" width="400px" src="https://gh-card.dev/repos/DawntDev/HTML-Render.svg" />
     </a>
     <span>&nbsp;</span>
-    <a href="https://github.com/DawntDev/Climate">
-        <img src="https://github-readme-stats.vercel.app/api/pin/?username=DawntDev&repo=MangaReader&theme=github_dark" />
+    <a href="https://github.com/DawntDev/MangaReader">
+        <img alt="MangaReader" width="400px" src="https://gh-card.dev/repos/DawntDev/MangaReader.svg" />
     </a>
 </p>
 <p align="center">
     <a href="https://github.com/DawntDev/Dictionary">
-        <img src="https://github-readme-stats.vercel.app/api/pin/?username=DawntDev&repo=Dictionary&theme=github_dark" />
+        <img alt="Dictionary" width="400px" src="https://gh-card.dev/repos/DawntDev/Dictionary.svg" />
     </a>
     <span>&nbsp;</span>
     <a href="https://github.com/DawntDev/DawntDev">
-        <img src="https://github-readme-stats.vercel.app/api/pin/?username=DawntDev&repo=DawntDev&theme=github_dark" />
+        <img alt="DawntDev" width="400px" src="https://gh-card.dev/repos/DawntDev/DawntDev.svg" />
     </a>
 </p>
 </details>
