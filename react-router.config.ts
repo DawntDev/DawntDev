@@ -7,6 +7,8 @@ const staticBuild = process.env.STATIC_BUILD === "1";
 
 export default {
     ssr: true,
+    // Behind Cloudflare Tunnel, Express sees http:// while browsers send Origin: https://.
+    allowedActionOrigins: ["me.dawnt-lab.dev"],
     ...(staticBuild
         ? {
             routeDiscovery: { mode: "initial" as const },

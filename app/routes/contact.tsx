@@ -30,7 +30,8 @@ export const meta: Route.MetaFunction = (args) =>
 
 export async function action({ request }: Route.ActionArgs) {
     const result = await handleContact(await request.formData());
-    return data(result, { status: result.ok ? 200 : result.fieldErrors ? 400 : 502 });
+    // Avoid 502: Cloudflare Tunnel replaces origin 502 responses with its own plain-text error.
+    return data(result, { status: result.ok ? 200 : result.fieldErrors ? 400 : 503 });
 }
 
 export default function Contact() {
