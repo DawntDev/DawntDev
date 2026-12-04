@@ -1,0 +1,119 @@
+# Publicación estática en soymxdev (https://soymxdev.com).
+# No afecta el despliegue SSR en Docker del homelab (`pnpm build` sin STATIC_BUILD).
+#
+# Requisitos en GitHub (Settings > Secrets and variables > Actions):
+#   - Secret:   SOYMXDEV_DEPLOY_TOKEN  (token generado en https://soymxdev.com/mi-sitio)
+#   - Variable: SOYMXDEV_SITE_URL      (opcional, ej. https://dawnt.soymxdev.com)
+
+name: Publicar en soymxdev
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write  # firma de GitHub que prueba al portal que este repo es tuyo
+
+concurrency:
+  group: soymxdev-deploy
+  cancel-in-progress: false
+
+env:
+  OUTPUT_DIR: build/client
+  NODE_VERSION: "24"
+  DEPLOY_BRANCH: deploy
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Revisar el secreto SOYMXDEV_DEPLOY_TOKEN
+        env:
+          SOYMXDEV_DEPLOY_TOKEN: ${{ secrets.SOYMXDEV_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$SOYMXDEV_DEPLOY_TOKEN" ]; then
+            echo "::error title=Falta el secreto SOYMXDEV_DEPLOY_TOKEN::Este repo no tiene el secreto SOYMXDEV_DEPLOY_TOKEN."
+            echo ""
+            echo "Para agregarlo:"
+            echo "  1. Entra a https://soymxdev.com/mi-sitio y copia tu token de publicación."
+            echo "  2. En este repo ve a Settings > Secrets and variables > Actions."
+            echo "  3. Pulsa 'New repository secret'."
+            echo "     Name: SOYMXDEV_DEPLOY_TOKEN"
+            echo "     Secret: el token que copiaste"
+            echo "  4. Guarda y vuelve a ejecutar este workflow (Actions > Re-run jobs) o haz un push."
+            exit 1
+          fi
+
+      - name: Descargar el repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Instalar pnpm y dependencias
+        run: |
+          npm install -g pnpm@11.12.0
+          pnpm install --frozen-lockfile
+
+      - name: Construir el sitio estático
+        env:
+          STATIC_BUILD: "1"
+          SITE_URL: ${{ vars.SOYMXDEV_SITE_URL || 'https://me.dawnt-lab.dev' }}
+        run: |
+          pnpm build
+          cp "$OUTPUT_DIR/index.html" "$OUTPUT_DIR/404.html"
+          mkdir -p "$OUTPUT_DIR/api"
+          printf '{"status":"offline"}\n' > "$OUTPUT_DIR/api/now-playing"
+          rm -rf "$OUTPUT_DIR/.vite"
+
+      - name: Publicar ${{ env.OUTPUT_DIR }}/ en la rama ${{ env.DEPLOY_BRANCH }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$OUTPUT_DIR/index.html" ]; then
+            echo "::error::No encontré $OUTPUT_DIR/index.html después del build."
+            exit 1
+          fi
+          publish_dir="$(mktemp -d)"
+          cp -a "$OUTPUT_DIR"/. "$publish_dir"/
+          cd "$publish_dir"
+          git init -q
+          git checkout -q -b "$DEPLOY_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publicar ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$DEPLOY_BRANCH"
+          echo "Rama $DEPLOY_BRANCH actualizada con $(git ls-files | wc -l) archivos."
+
+      - name: Avisar al portal de soymxdev
+        env:
+          SOYMXDEV_DEPLOY_TOKEN: ${{ secrets.SOYMXDEV_DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+            echo "::error::Falta 'id-token: write' en la sección permissions de este workflow."
+            exit 1
+          fi
+          OIDC_TOKEN="$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://soymxdev.com" | jq -r .value)"
+          echo "::add-mask::${OIDC_TOKEN}"
+          echo "Respuesta del portal:"
+          if ! curl --fail-with-body -sS -X POST "https://soymxdev.com/api/deploy" \
+            -H "Authorization: Bearer ${SOYMXDEV_DEPLOY_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"commit_sha\":\"${GITHUB_SHA}\",\"oidc_token\":\"${OIDC_TOKEN}\"}"; then
+            echo ""
+            echo "::error::El portal no aceptó la publicación. Lee su mensaje arriba; si el token no es válido, genera uno nuevo en https://soymxdev.com/mi-sitio y actualiza el secreto."
+            exit 1
+          fi
+          echo ""
+          echo "Sigue el estado de la publicación en https://soymxdev.com/mi-sitio"
