@@ -84,8 +84,8 @@ export default function Home() {
                                 target="_blank"
                                 rel="me noreferrer"
                                 aria-label={label}
-                                whileHover={{ transform: "translateY(-2px)" }}
-                                whileTap={{ transform: "scale(0.94)" }}
+                                whileHover={{ y: -2 }}
+                                whileTap={{ scale: 0.94 }}
                                 transition={{ duration: 0.15, ease: easeOut }}
                                 className="-m-1 flex size-11 items-center justify-center md:size-10"
                             >

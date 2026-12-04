@@ -212,7 +212,7 @@ function TechDetail({ id, onSelect, onShowProjects }: {
                         <m.button
                             type="button"
                             onClick={() => onSelect(relatedId)}
-                            whileTap={{ transform: "scale(0.96)" }}
+                            whileTap={{ scale: 0.96 }}
                             className="flex items-center gap-1.5 border border-line bg-paper px-2 py-1 text-xs transition-colors duration-150 hover:border-ink"
                         >
                             <TechIcon id={relatedId} className="size-3" />

@@ -214,7 +214,7 @@ function Stack({ project, selected, onSelectTech, mobileLimit, className = "" }:
                             type="button"
                             aria-pressed={id === selected}
                             onClick={() => onSelectTech(id)}
-                            whileTap={{ transform: "scale(0.96)" }}
+                            whileTap={{ scale: 0.96 }}
                             className="block border border-line bg-paper px-2.5 py-1 font-mono text-xs text-muted transition-colors duration-150 hover:border-ink hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper sm:px-2 sm:py-0.5"
                         >
                             {techs[id].name}

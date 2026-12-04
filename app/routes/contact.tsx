@@ -41,6 +41,7 @@ export default function Contact() {
     const busy = fetcher.state !== "idle";
     const result = isStatic ? staticResult : fetcher.data;
     const fieldErrors = result && !result.ok ? (result.fieldErrors ?? {}) : {};
+    const dirtyRef = useRef(false);
     const [dirty, setDirty] = useState(false);
     const [sent, setSent] = useState(false);
 
@@ -48,6 +49,7 @@ export default function Contact() {
         if (isStatic || fetcher.state !== "idle" || !fetcher.data) return;
         if (fetcher.data.ok) {
             setSent(true);
+            dirtyRef.current = false;
             setDirty(false);
         } else {
             form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
@@ -75,6 +77,7 @@ export default function Contact() {
             return;
         }
         setStaticResult({ ok: true });
+        dirtyRef.current = false;
         setDirty(false);
         setSent(true);
         const subject = encodeURIComponent(`Portfolio message from ${name}`);
@@ -83,7 +86,9 @@ export default function Contact() {
     };
 
     // Don't lose a half-written message to a stray click or tab close.
-    useBeforeUnload(useCallback((event) => dirty && event.preventDefault(), [dirty]));
+    useBeforeUnload(useCallback((event) => {
+        if (dirtyRef.current) event.preventDefault();
+    }, []));
     const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname);
     useEffect(() => {
         if (blocker.state !== "blocked") return;
@@ -107,7 +112,23 @@ export default function Contact() {
                         <Sent key="sent" onWriteAnother={() => setSent(false)} />
                     ) : (
                         <m.div key="form" {...swap}>
-                            <fetcher.Form ref={form} method="post" noValidate onSubmit={onSubmit} onInput={() => setDirty(true)} className="mt-7 grid gap-5 md:mt-8 md:gap-6">
+                            <fetcher.Form
+                                ref={form}
+                                method="post"
+                                noValidate
+                                onSubmit={onSubmit}
+                                onInput={(event) => {
+                                    dirtyRef.current = true;
+                                    setDirty(true);
+                                    if (!isStatic || !staticResult || staticResult.ok || !staticResult.fieldErrors) return;
+                                    const field = (event.target as HTMLInputElement | HTMLTextAreaElement).name as "name" | "email" | "message";
+                                    if (!staticResult.fieldErrors[field]) return;
+                                    const nextErrors = { ...staticResult.fieldErrors };
+                                    delete nextErrors[field];
+                                    setStaticResult({ ok: false, fieldErrors: nextErrors });
+                                }}
+                                className="mt-7 grid gap-5 md:mt-8 md:gap-6"
+                            >
                                 <Field label="Name" name="name" autoComplete="name" required maxLength={100} error={fieldErrors.name} attempt={result} />
                                 <Field label="Email" name="email" type="email" autoComplete="email" spellCheck={false} required error={fieldErrors.email} attempt={result} />
                                 <Field label="Message" name="message" multiline rows={6} required maxLength={5000} error={fieldErrors.message} attempt={result} />
@@ -123,7 +144,7 @@ export default function Contact() {
                                     <m.button
                                         type="submit"
                                         disabled={busy}
-                                        whileTap={{ transform: "scale(0.97)" }}
+                                        whileTap={{ scale: 0.97 }}
                                         className="relative w-full overflow-hidden border border-ink px-5 py-3 font-mono text-sm transition-[background-color,color] duration-150 hover:bg-ink hover:text-paper disabled:opacity-60 sm:w-auto sm:min-w-40 sm:py-2.5"
                                     >
                                         <AnimatePresence mode="popLayout" initial={false}>
@@ -225,8 +246,8 @@ function Mark({
                 aria-label={label}
                 {...(external ? { target: "_blank", rel: me ? "me noreferrer" : "noreferrer" } : {})}
                 {...handlers}
-                whileHover={{ transform: "translateY(-2px)" }}
-                whileTap={{ transform: "scale(0.94)" }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.94 }}
                 transition={{ duration: 0.15, ease: easeOut }}
                 className="flex size-11 items-center justify-center text-muted transition-colors duration-150 hover:text-ink sm:size-9"
             >
