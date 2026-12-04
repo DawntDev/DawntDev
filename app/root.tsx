@@ -12,11 +12,8 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
-import fontExtraLight from "./assets/fonts/NeueMontreal-ExtraLight.woff2?url";
 import fontNormal from "./assets/fonts/NeueMontreal-Normal.woff2?url";
 import fontSemiBold from "./assets/fonts/NeueMontreal-SemiBold.woff2?url";
-import fontMonoNormal from "./assets/fonts/NeueMontrealMono-Normal.woff2?url";
-import fontMonoSemiBold from "./assets/fonts/NeueMontrealMono-SemiBold.woff2?url";
 import { NowPlayingProvider } from "./components/planet/now-playing-context";
 import { Shell } from "./components/shell";
 import { siteSchema } from "./lib/schema";
@@ -38,11 +35,10 @@ export const links: Route.LinksFunction = () => [
     { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
     { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "LLM summary" },
+    // Preload only the two small body/emphasis fonts used by the LCP paragraph so
+    // larger monospace weights do not contend with CSS and LCP on slow connections.
     { rel: "preload", href: fontNormal, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-    { rel: "preload", href: fontExtraLight, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     { rel: "preload", href: fontSemiBold, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-    { rel: "preload", href: fontMonoNormal, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-    { rel: "preload", href: fontMonoSemiBold, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {

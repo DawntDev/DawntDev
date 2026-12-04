@@ -84,6 +84,9 @@ export function Planet({ params, beat, boost, className }: PlanetProps) {
                 antialias: false,
                 premultipliedAlpha: true,
                 powerPreference: "low-power",
+                // Skip CPU software rasterizers (e.g. SwiftShader / no GPU) so the
+                // background never stalls the main thread for seconds per frame.
+                failIfMajorPerformanceCaveat: true,
             });
             if (!gl) return;
 
@@ -270,6 +273,7 @@ export function Planet({ params, beat, boost, className }: PlanetProps) {
 
         const start = () => {
             cancelAnimationFrame(frame);
+            if (document.visibilityState === "hidden") return;
             if (isStatic()) {
                 Object.assign(current, inputs.current.params);
                 bounce.position = bounce.velocity = 0;
@@ -381,6 +385,7 @@ export function Planet({ params, beat, boost, className }: PlanetProps) {
             settingsObserver.observe(document.documentElement, { attributeFilter: ["class", "data-motion"] });
 
             reducedMotion.addEventListener("change", start);
+            document.addEventListener("visibilitychange", start);
             const onContextLost = (event: Event) => {
                 event.preventDefault();
                 cancelAnimationFrame(frame);
@@ -397,6 +402,7 @@ export function Planet({ params, beat, boost, className }: PlanetProps) {
                 settingsObserver.disconnect();
                 unsubscribeShape();
                 reducedMotion.removeEventListener("change", start);
+                document.removeEventListener("visibilitychange", start);
                 canvas.removeEventListener("webglcontextlost", onContextLost);
                 gl.deleteBuffer(buffer);
                 gl.deleteBuffer(targetBuffer);

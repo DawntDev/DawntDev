@@ -161,8 +161,12 @@ void main() {
     float ring[RIPPLES];
     float rings = 0.0;
     for (int i = 0; i < RIPPLES; i++) {
-        ring[i] = ripple(view, uRippleOrigin[i], uBeatPhase + float(i)) * uRippleStrength[i];
-        rings += ring[i];
+        if (uRippleStrength[i] > 0.001) {
+            ring[i] = ripple(view, uRippleOrigin[i], uBeatPhase + float(i)) * uRippleStrength[i];
+            rings += ring[i];
+        } else {
+            ring[i] = 0.0;
+        }
     }
 
     float height = terrain * 0.06
@@ -178,7 +182,9 @@ void main() {
     vec3 local = normalize(n + north * bend) * (1.0 + height);
 
     vec3 p = uRotation * local;
-    for (int i = 0; i < RIPPLES; i++) p = push(p, uRippleOrigin[i], ring[i] * 0.06);
+    for (int i = 0; i < RIPPLES; i++) {
+        if (ring[i] > 0.001) p = push(p, uRippleOrigin[i], ring[i] * 0.06);
+    }
 
     // Morph into the car: every dot leaves at its own moment and arcs outward on the
     // way, so the planet unwinds into the shape instead of sliding into it.
