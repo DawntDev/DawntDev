@@ -35,22 +35,6 @@ export const projects: Project[] = [
         collaborators: "the UNAM Motorsports DAQ team",
     },
     {
-        slug: "mdf",
-        name: "MDF Dictionary Extractor",
-        year: 2026,
-        featured: true,
-        summary:
-            "Turns printed indigenous-language dictionary PDFs (Maya, Zapotec, Nahuatl and more) into structured MDF entries linguists can work with.",
-        details: [
-            "Detects text and scanned pages, falling back to Tesseract OCR automatically.",
-            "Structures each page against a strict Pydantic schema through LLM APIs and flags every AI-inferred field for review.",
-            "Runs on OpenAI, Anthropic, Gemini or Mistral and quotes the cost before a job starts.",
-        ],
-        stack: ["python", "fastapi", "pydantic", "llm-apis", "tesseract", "typescript", "react", "tailwind", "motion", "vite", "docker"],
-        links: [{ label: "Repository", href: "https://github.com/DawntDev/mdf" }],
-        collaborators: "Jesus Daniel Corona Alvarado",
-    },
-    {
         slug: "mangareader",
         name: "MangaReader",
         year: 2023,
