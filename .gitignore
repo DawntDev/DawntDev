@@ -5,10 +5,11 @@
 /.react-router/
 /build/
 
-# Secrets
+# Secrets and local deploy script
 .env
 .env.*
 !.env.example
+/deploy.sh
 
 # CAD exports: only the sampled point cloud in public/models belongs here.
 *.stl
