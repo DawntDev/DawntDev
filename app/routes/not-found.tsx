@@ -8,10 +8,7 @@ export const handle: RouteHandle = { command: (pathname) => `cd .${pathname}` };
 
 // A missing page still renders the file list, but it is nothing for a crawler to
 // keep: no canonical, no share card, and nothing to index.
-export const meta: Route.MetaFunction = () => [
-    ...pageMeta("Not found", "This page does not exist."),
-    { name: "robots", content: "noindex" },
-];
+export const meta: Route.MetaFunction = () => pageMeta("Not found", "This page does not exist.", undefined, { noIndex: true });
 
 export function loader() {
     return data(null, { status: 404 });

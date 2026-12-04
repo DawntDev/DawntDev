@@ -32,7 +32,7 @@ export const trajectory: Chapter[] = [
                 kind: "community",
                 title: "Helping out at MexicoDev",
                 detail: "Answering programming questions and contributing to the community’s open-source projects.",
-                href: "https://discord.gg/mexicodev",
+                href: "https://discord.gg/n5fWMEzdj",
             },
         ],
     },

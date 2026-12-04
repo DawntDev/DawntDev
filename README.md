@@ -1,16 +1,15 @@
 <!-- https://github.com/DawntDev -->
-<!-- December 20, 2022 -->
 
-<!-- Intro  -->
+<!-- Intro -->
 <h3 align="center">
         <samp>&gt; Hey There!, I am
-                <b><a target="_blank" href="https://dawnt-web.onrender.com/">Juan Manuel</a></b>
+                <b><a target="_blank" href="https://me.dawnt-lab.dev">Juan Manuel</a></b>
         </samp>
 </h3>
 <br>
 
 <p align="center">
-    <!-- Organisation  -->
+    <!-- Bio -->
     <samp>
             「 Do not stop 」
             <br>
@@ -18,39 +17,47 @@
             <br>
             <br>
     </samp>
-    <!-- Programming Languages -->
+    <!-- Tech Stack -->
     <!-- Code -->
     <a href="https://github.com/DawntDev?tab=repositories" target="_blank"><img alt="Code"
                     src="https://img.shields.io/badge/-%3E%20code-000000?style=flat-square">
     </a>
-    <!-- HTML -->
-    <a href="https://github.com/DawntDev?tab=repositories" target="_blank"><img alt="HTML"
-                    src="https://img.shields.io/badge/-HTML-E34F26?style=flat-square&logo=HTML5&logoColor=white">
-    </a>
-    <!-- CSS  -->
-    <a href="https://github.com/DawntDev?tab=repositories" target="_blank"><img alt="CSS"
-                    src="https://img.shields.io/badge/-CSS-1572B6?style=flat-square&logo=CSS3&logoColor=white">
-    </a>
-    <!-- JavaScript -->
-    <a href="https://github.com/DawntDev?tab=repositories&q=&type=&language=javascript&sort=" target="_blank"><img alt="JavaScript"
-                    src="https://img.shields.io/badge/-JavaScript-F7DF1E?style=flat-square&logo=JavaScript&logoColor=white">
+    <!-- Python -->
+    <a href="https://github.com/DawntDev?tab=repositories&q=&type=&language=python&sort=" target="_blank"><img alt="Python"
+                    src="https://img.shields.io/badge/-Python-3776AB?style=flat-square&logo=python&logoColor=white">
     </a>
     <!-- TypeScript -->
     <a href="https://github.com/DawntDev?tab=repositories&q=&type=&language=typescript&sort=" target="_blank"><img alt="TypeScript"
-                    src="https://img.shields.io/badge/-TypeScript-3178C6?style=flat-square&logo=TypeScript&logoColor=white">
+                    src="https://img.shields.io/badge/-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
     </a>
-    <br>
-    <!-- Python -->
-    <a href="https://github.com/DawntDev?tab=repositories&q=&type=&language=python&sort=" target="_blank"><img alt="Python"
-                    src="https://img.shields.io/badge/-Python-3776AB?style=flat-square&logo=Python&logoColor=white">
-    </a>
-    <!-- C# -->
-    <a href="https://github.com/DawntDev?tab=repositories&q=&type=&language=c%23&sort=" target="_blank"><img alt="C#"
-                    src="https://img.shields.io/badge/-C%23-9b3675?style=flat-square&logo=csharp&logoColor=white">
+    <!-- C++ -->
+    <a href="https://github.com/DawntDev?tab=repositories&q=&type=&language=c%2B%2B&sort=" target="_blank"><img alt="C++"
+                    src="https://img.shields.io/badge/-C++-00599C?style=flat-square&logo=cplusplus&logoColor=white">
     </a>
     <!-- Kotlin -->
     <a href="https://github.com/DawntDev?tab=repositories&q=&type=&language=kotlin&sort=" target="_blank"><img alt="Kotlin"
-                    src="https://img.shields.io/badge/-Kotlin-7F52FF?style=flat-square&logo=Kotlin&logoColor=white">
+                    src="https://img.shields.io/badge/-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
+    </a>
+    <br>
+    <!-- FastAPI -->
+    <a href="https://me.dawnt-lab.dev/projects?t=fastapi" target="_blank"><img alt="FastAPI"
+                    src="https://img.shields.io/badge/-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white">
+    </a>
+    <!-- React -->
+    <a href="https://me.dawnt-lab.dev/projects?t=react" target="_blank"><img alt="React"
+                    src="https://img.shields.io/badge/-React-20232A?style=flat-square&logo=react&logoColor=61DAFB">
+    </a>
+    <!-- PostgreSQL -->
+    <a href="https://me.dawnt-lab.dev/projects?t=postgresql" target="_blank"><img alt="PostgreSQL"
+                    src="https://img.shields.io/badge/-PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white">
+    </a>
+    <!-- Proxmox -->
+    <a href="https://me.dawnt-lab.dev/projects?t=proxmox" target="_blank"><img alt="Proxmox"
+                    src="https://img.shields.io/badge/-Proxmox-E57000?style=flat-square&logo=proxmox&logoColor=white">
+    </a>
+    <!-- Docker -->
+    <a href="https://me.dawnt-lab.dev/projects?t=docker" target="_blank"><img alt="Docker"
+                    src="https://img.shields.io/badge/-Docker-2496ED?style=flat-square&logo=docker&logoColor=white">
     </a>
 </p>
 <br>
@@ -74,24 +81,24 @@
     <p align="center">
         <!-- Social Links -->
         <!-- Discord -->
-        <a href="https://discord.gg/mexicodev" target="_blank"><img alt="Discord"
-                src="https://img.shields.io/badge/-Discord-5865F2?style=flat-square&logo=Discord&logoColor=white">
+        <a href="https://discord.gg/n5fWMEzdj" target="_blank"><img alt="Discord"
+                src="https://img.shields.io/badge/-Discord-5865F2?style=flat-square&logo=discord&logoColor=white">
         </a>
         <!-- Spotify -->
-        <a href="https://open.spotify.com/playlist/6eDl0FX1pNcaFXgYIBOobX" target="_blank"><img alt="Spotify"
-                src="https://img.shields.io/badge/-Spotify-1DB954?style=flat-square&logo=Spotify&logoColor=white">
+        <a href="https://open.spotify.com/user/jmanuelhv9" target="_blank"><img alt="Spotify"
+                src="https://img.shields.io/badge/-Spotify-1DB954?style=flat-square&logo=spotify&logoColor=white">
         </a>
-        <!-- Linkedin -->
-        <a href="https://www.linkedin.com/in/juan-manuel-h-823274346/" target="_blank"><img alt="Linkedin"
-                src="https://img.shields.io/badge/-Linkedin-0A66C2?style=flat-square&logo=Linkedin&logoColor=white">
+        <!-- LinkedIn -->
+        <a href="https://www.linkedin.com/in/dawntdev/" target="_blank"><img alt="LinkedIn"
+                src="https://img.shields.io/badge/-LinkedIn-0A66C2?style=flat-square&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xOSAzYTIgMiAwIDAgMSAyIDJ2MTRhMiAyIDAgMCAxLTIgMkg1YTIgMiAwIDAgMS0yLTJWNWEyIDIgMCAwIDEgMi0yaDE0bS0uNSAxNS41di01LjNhMy4yNiAzLjI2IDAgMCAwLTMuMjYtMy4yNmMtLjg1IDAtMS44NC41Mi0yLjI4IDEuM3YtMS4xMWgtMi43OXY4LjM3aDIuNzl2LTQuOTNjMC0uNzcuNjItMS40IDEuMzktMS40YTEuNCAxLjQgMCAwIDEgMS40IDEuNHY0LjkzaDIuNzVNNi44OCA4LjU2YTEuNjggMS42OCAwIDAgMCAxLjY4LTEuNjhjMC0uOTMtLjc1LTEuNjktMS42OC0xLjY5YTEuNjkgMS42OSAwIDAgMC0xLjY5IDEuNjljMCAuOTMuNzYgMS42OCAxLjY5IDEuNjhtMS4zOSA5Ljk0di04LjM3SDUuNXY4LjM3aDIuNzd6Ii8%2BPC9zdmc%2B">
         </a>
         <!-- CodeWars -->
         <a href="https://www.codewars.com/users/Dawnt" target="_blank"><img alt="CodeWars"
-                src="https://img.shields.io/badge/-CodeWars-B1361E?style=flat-square&logo=CodeWars&logoColor=white">
+                src="https://img.shields.io/badge/-CodeWars-B1361E?style=flat-square&logo=codewars&logoColor=white">
         </a>
-        <!-- Gmail -->
-        <a href="mailto:dawntdev@gmail.com" target="_blank"><img alt="Gmail"
-                src="https://img.shields.io/badge/-Gmail-EA4335?style=flat-square&logo=Gmail&logoColor=white">
+        <!-- Email -->
+        <a href="mailto:me@dawnt-lab.dev" target="_blank"><img alt="Email"
+                src="https://img.shields.io/badge/-Email-EA4335?style=flat-square&logo=gmail&logoColor=white">
         </a>
     </p>
 </div>
@@ -99,30 +106,30 @@
 
 <!-- Footer -->
 <details align="center">
-    <summary> <samp>&#9776; More</samp></summary>
+    <summary><samp>&#9776; More</samp></summary>
 
 ---
-    
+
 <samp>
     <h3>Happy Hacking!</h3>
 </samp>
 <!-- Repositories -->
 <p align="center">
-    <a href="https://github.com/DawntDev/HTML-Render">
-        <img alt="HTML-Render" width="400px" src="https://gh-card.dev/repos/DawntDev/HTML-Render.svg" />
+    <a href="https://github.com/UM-DAQ/test">
+        <img alt="UM-DAQ/test" width="400px" src="https://github-readme-stats.zcy.dev/api/pin/?username=UM-DAQ&repo=test&show_owner=true&theme=github_dark" />
     </a>
     <span>&nbsp;</span>
-    <a href="https://github.com/DawntDev/MangaReader">
-        <img alt="MangaReader" width="400px" src="https://gh-card.dev/repos/DawntDev/MangaReader.svg" />
+    <a href="https://github.com/DawntDev/MangaReader-App">
+        <img alt="MangaReader-App" width="400px" src="https://github-readme-stats.zcy.dev/api/pin/?username=DawntDev&repo=MangaReader-App&theme=github_dark" />
     </a>
 </p>
 <p align="center">
-    <a href="https://github.com/DawntDev/Dictionary">
-        <img alt="Dictionary" width="400px" src="https://gh-card.dev/repos/DawntDev/Dictionary.svg" />
+    <a href="https://github.com/DawntDev/MangaReader-Engine">
+        <img alt="MangaReader-Engine" width="400px" src="https://github-readme-stats.zcy.dev/api/pin/?username=DawntDev&repo=MangaReader-Engine&theme=github_dark" />
     </a>
     <span>&nbsp;</span>
-    <a href="https://github.com/DawntDev/DawntDev">
-        <img alt="DawntDev" width="400px" src="https://gh-card.dev/repos/DawntDev/DawntDev.svg" />
+    <a href="https://github.com/DawntDev/EnhancedUI">
+        <img alt="EnhancedUI" width="400px" src="https://github-readme-stats.zcy.dev/api/pin/?username=DawntDev&repo=EnhancedUI&theme=github_dark" />
     </a>
 </p>
 </details>

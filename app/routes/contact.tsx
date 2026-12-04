@@ -14,9 +14,11 @@ import {
     PiSword,
 } from "react-icons/pi";
 import { data, useBeforeUnload, useBlocker, useFetcher } from "react-router";
+import { JsonLd } from "~/components/json-ld";
 import { MdHeading } from "~/components/md-heading";
 import { handleContact } from "~/lib/contact.server";
 import { collapseTransition, easeOut, rise, staggerFast } from "~/lib/motion";
+import { contactPageSchema } from "~/lib/schema";
 import { motionPaused } from "~/lib/theme";
 import { pageMeta, profile, socials, type RouteHandle, type SocialId } from "~/lib/site";
 import type { Route } from "./+types/contact";
@@ -24,7 +26,7 @@ import type { Route } from "./+types/contact";
 export const handle: RouteHandle = { command: "vim ./contact.md" };
 
 export const meta: Route.MetaFunction = (args) =>
-    pageMeta("Contact", "Write to Juan Manuel about work, collaborations or anything code related.", args);
+    pageMeta("Contact", `Write to Juan Manuel (Dawnt) at ${profile.email} about work, collaborations or anything code related.`, args);
 
 export async function action({ request }: Route.ActionArgs) {
     const result = await handleContact(await request.formData());
@@ -60,10 +62,11 @@ export default function Contact() {
     }, [blocker]);
 
     return (
-        <div className="grid gap-12 xl:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] xl:gap-16">
+        <div className="grid gap-10 md:gap-12 xl:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] xl:gap-16">
+            <JsonLd build={contactPageSchema} />
             <m.section variants={rise}>
                 <MdHeading level={1}>Contact me</MdHeading>
-                <p className="mt-4 max-w-[52ch] leading-relaxed text-muted">
+                <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-muted sm:mt-4 sm:text-base">
                     Work, collaborations, a question about one of my projects, or just to say hi.
                 </p>
 
@@ -74,7 +77,7 @@ export default function Contact() {
                         <Sent key="sent" onWriteAnother={() => setSent(false)} />
                     ) : (
                         <m.div key="form" {...swap}>
-                            <fetcher.Form ref={form} method="post" noValidate onInput={() => setDirty(true)} className="mt-8 grid gap-6">
+                            <fetcher.Form ref={form} method="post" noValidate onInput={() => setDirty(true)} className="mt-7 grid gap-5 md:mt-8 md:gap-6">
                                 <Field label="Name" name="name" autoComplete="name" required maxLength={100} error={fieldErrors.name} attempt={result} />
                                 <Field label="Email" name="email" type="email" autoComplete="email" spellCheck={false} required error={fieldErrors.email} attempt={result} />
                                 <Field label="Message" name="message" multiline rows={6} required maxLength={5000} error={fieldErrors.message} attempt={result} />
@@ -91,7 +94,7 @@ export default function Contact() {
                                         type="submit"
                                         disabled={busy}
                                         whileTap={{ transform: "scale(0.97)" }}
-                                        className="relative min-w-40 overflow-hidden border border-ink px-5 py-2.5 font-mono text-sm transition-[background-color,color] duration-150 hover:bg-ink hover:text-paper disabled:opacity-60"
+                                        className="relative w-full overflow-hidden border border-ink px-5 py-3 font-mono text-sm transition-[background-color,color] duration-150 hover:bg-ink hover:text-paper disabled:opacity-60 sm:w-auto sm:min-w-40 sm:py-2.5"
                                     >
                                         <AnimatePresence mode="popLayout" initial={false}>
                                             <m.span
@@ -130,13 +133,20 @@ export default function Contact() {
             <m.aside variants={rise} aria-labelledby="elsewhere" className="xl:pt-16">
                 <h2 id="elsewhere" className="font-mono text-xs text-muted">elsewhere</h2>
                 {/* One row of marks: the name of each place is in its label, not beside it. */}
-                <m.ul variants={staggerFast} className="mt-4 -ml-2 flex flex-wrap items-center">
-                    <m.li variants={rise} className="mr-3">
+                <m.ul variants={staggerFast} className="mt-4 -ml-2 flex flex-wrap items-center gap-1 sm:gap-0">
+                    <m.li variants={rise} className="mr-2 sm:mr-3">
                         <Mark href={`mailto:${profile.email}`} label={`Email ${profile.email}`} title={profile.email} icon={PiEnvelopeSimple} />
                     </m.li>
                     {socials.map((social) => (
                         <m.li key={social.id} variants={rise}>
-                            <Mark href={social.href} label={social.label} title={social.label} icon={marks[social.id]} external />
+                            <Mark
+                                href={social.href}
+                                label={social.label}
+                                title={social.label}
+                                icon={marks[social.id]}
+                                external
+                                me={social.id !== "discord"}
+                            />
                         </m.li>
                     ))}
                 </m.ul>
@@ -167,12 +177,14 @@ function Mark({
     title,
     icon: Icon,
     external,
+    me,
 }: {
     href: string;
     label: string;
     title: string;
     icon: IconType;
     external?: boolean;
+    me?: boolean;
 }) {
     const { hovered, handlers } = useHover();
 
@@ -181,12 +193,12 @@ function Mark({
             <m.a
                 href={href}
                 aria-label={label}
-                {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+                {...(external ? { target: "_blank", rel: me ? "me noreferrer" : "noreferrer" } : {})}
                 {...handlers}
                 whileHover={{ transform: "translateY(-2px)" }}
                 whileTap={{ transform: "scale(0.94)" }}
                 transition={{ duration: 0.15, ease: easeOut }}
-                className="flex size-9 items-center justify-center text-muted transition-colors duration-150 hover:text-ink"
+                className="flex size-11 items-center justify-center text-muted transition-colors duration-150 hover:text-ink sm:size-9"
             >
                 <Icon aria-hidden className="size-6" />
             </m.a>

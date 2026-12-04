@@ -26,7 +26,9 @@ export function StackTree({ selected, lit, open, onToggleFolder, onSetAllFolders
 
     // Arrow keys walk the tree like a file explorer; right and left open and close folders.
     const onKeyDown = (event: KeyboardEvent) => {
-        const rows = [...(root.current?.querySelectorAll<HTMLButtonElement>("button[data-row]") ?? [])];
+        const rows = [...(root.current?.querySelectorAll<HTMLButtonElement>("button[data-row]") ?? [])].filter(
+            (candidate) => !candidate.closest("[inert]"),
+        );
         const row = document.activeElement as HTMLButtonElement;
         const index = rows.indexOf(row);
         if (index === -1) return;

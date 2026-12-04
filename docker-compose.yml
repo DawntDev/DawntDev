@@ -3,12 +3,20 @@
 # `pnpm dev` is the way to run the site.
 name: portafolio
 
+networks:
+    # Shared with the Cloudflare tunnel, the way every tunnel in the homelab is
+    # wired: one network created by hand (`docker network create deploy`) that
+    # both the connector in ~/cloudflare and the app join, so the tunnel reaches
+    # the site by container name. The ingress rules live in the Cloudflare
+    # dashboard, not here. deploy.sh creates the network if it is missing.
+    deploy:
+        external: true
+
 services:
     portafolio:
         build: .
         image: portafolio:latest
-        # A contract with another stack: the Cloudflare tunnel in ~/cloudflare
-        # joins the `deploy` network and reaches the site as
+        # A contract with another stack: cloudflared reaches the site as
         # http://portafolio:3000. Renaming the container breaks the tunnel, and
         # the failure shows up far from the change that caused it.
         container_name: portafolio
@@ -19,7 +27,8 @@ services:
             - path: .env
               required: false
         ports:
-            # LAN preview only; the public site goes out through the tunnel.
+            # LAN preview only; the public site goes out through the tunnel,
+            # which needs no published port.
             - "8080:3000"
         healthcheck:
             test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/robots.txt"]
@@ -31,9 +40,3 @@ services:
             retries: 3
         networks:
             - deploy
-
-networks:
-    deploy:
-        # Created once on the server and shared with cloudflared; deploy.sh
-        # creates it if it is missing.
-        external: true

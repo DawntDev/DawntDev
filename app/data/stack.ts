@@ -10,7 +10,6 @@ import {
     SiJetpackcompose,
     SiJupyter,
     SiKotlin,
-    SiLanggraph,
     SiLinux,
     SiNumpy,
     SiOpentelemetry,
@@ -36,8 +35,7 @@ import {
 export const techIds = [
     "python", "typescript", "kotlin", "c", "cpp", "rust",
     "react", "react-router", "tailwind", "motion", "vite",
-    "fastapi", "flask", "pydantic", "sqlalchemy", "postgresql", "redis",
-    "langgraph", "llm-apis", "chromadb",
+    "fastapi", "flask", "pydantic", "sqlalchemy", "postgresql", "redis", "llm-apis",
     "pandas", "numpy", "scikit-learn", "plotly", "jupyter",
     "beautifulsoup", "selenium", "playwright", "tesseract",
     "jetpack-compose",
@@ -65,8 +63,8 @@ export const techs: Record<TechId, Tech> = {
     "python": {
         name: "Python",
         icon: SiPython,
-        note: "My default language: APIs, scrapers, data pipelines and LLM agents.",
-        related: ["fastapi", "pydantic", "langgraph", "pandas", "beautifulsoup"],
+        note: "My default language: APIs, scrapers, data pipelines and automation.",
+        related: ["fastapi", "pydantic", "pandas", "beautifulsoup"],
     },
     "typescript": {
         name: "TypeScript",
@@ -144,8 +142,8 @@ export const techs: Record<TechId, Tech> = {
     "pydantic": {
         name: "Pydantic",
         icon: SiPydantic,
-        note: "Schemas for API payloads and for structured LLM output.",
-        related: ["fastapi", "langgraph", "python"],
+        note: "Typed schemas for API payloads and structured validation.",
+        related: ["fastapi", "llm-apis", "python"],
     },
     "sqlalchemy": {
         name: "SQLAlchemy",
@@ -165,23 +163,11 @@ export const techs: Record<TechId, Tech> = {
         note: "Event bus between services with Redis Streams, so no service reads another one’s database.",
         related: ["fastapi", "postgresql", "docker"],
     },
-    "langgraph": {
-        name: "LangGraph",
-        icon: SiLanggraph,
-        note: "Agent pipelines as explicit graphs, so every step can be validated and traced.",
-        related: ["llm-apis", "pydantic", "chromadb", "python"],
-    },
     "llm-apis": {
         name: "LLM APIs",
         monogram: "llm",
         note: "OpenAI, Anthropic, Gemini and Mistral behind one interface, picked per task and cost.",
-        related: ["langgraph", "pydantic", "chromadb"],
-    },
-    "chromadb": {
-        name: "ChromaDB",
-        monogram: "ch",
-        note: "Vector store for retrieval over codebases and documents.",
-        related: ["langgraph", "llm-apis"],
+        related: ["fastapi", "pydantic", "python"],
     },
     "pandas": {
         name: "pandas",
@@ -235,7 +221,7 @@ export const techs: Record<TechId, Tech> = {
         name: "Tesseract OCR",
         monogram: "ocr",
         note: "Fallback text extraction for scanned documents.",
-        related: ["python", "langgraph"],
+        related: ["python", "pydantic"],
     },
     "jetpack-compose": {
         name: "Jetpack Compose",
@@ -292,8 +278,7 @@ export const techs: Record<TechId, Tech> = {
 export const techGroups: { id: string; items: TechId[] }[] = [
     { id: "languages", items: ["python", "typescript", "kotlin", "c", "cpp", "rust"] },
     { id: "web", items: ["react", "react-router", "tailwind", "motion", "vite"] },
-    { id: "backend", items: ["fastapi", "flask", "pydantic", "sqlalchemy", "postgresql", "redis"] },
-    { id: "ai-agents", items: ["langgraph", "llm-apis", "chromadb"] },
+    { id: "backend", items: ["fastapi", "flask", "pydantic", "sqlalchemy", "postgresql", "redis", "llm-apis"] },
     { id: "data", items: ["pandas", "numpy", "scikit-learn", "plotly", "jupyter"] },
     { id: "automation", items: ["beautifulsoup", "selenium", "playwright", "tesseract"] },
     { id: "mobile", items: ["jetpack-compose"] },

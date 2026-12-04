@@ -1,6 +1,6 @@
 import { AnimatePresence, m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { PiPlayFill, PiSpotifyLogoFill, PiX } from "react-icons/pi";
+import { PiSpotifyLogoFill } from "react-icons/pi";
 import { useNowPlaying } from "./now-playing-context";
 import { loadSpotifyIframeApi, type EmbedController } from "./spotify-embed";
 
@@ -13,6 +13,7 @@ export function NowPlaying() {
     const slot = useRef<HTMLDivElement>(null);
     const player = useRef<EmbedController | null>(null);
     const trackIdRef = useRef<string | null>(null);
+    const loadedTrackRef = useRef<string | null>(null);
 
     const track = nowPlaying.status === "offline" ? null : nowPlaying.track;
     const trackId = track?.id ?? null;
@@ -21,12 +22,15 @@ export function NowPlaying() {
         trackIdRef.current = trackId;
     }, [trackId]);
 
-    // Build the player on first open, then retarget it whenever the track changes.
+    // Build the player on first open, then resume or retarget when opened again.
     useEffect(() => {
         if (!open || !trackId) return;
         const uri = `spotify:track:${trackId}`;
         if (player.current) {
-            player.current.loadUri(uri);
+            if (loadedTrackRef.current !== trackId) {
+                player.current.loadUri(uri);
+                loadedTrackRef.current = trackId;
+            }
             player.current.play();
             return;
         }
@@ -40,6 +44,7 @@ export function NowPlaying() {
                 api.createController(host, { uri, width: "100%", height: 80 }, (controller) => {
                     if (cancelled) return controller.destroy();
                     player.current = controller;
+                    loadedTrackRef.current = trackId;
                     controller.addListener("ready", () => controller.play());
                     controller.addListener("playback_update", ({ data }) => {
                         setEmbedClock({
@@ -65,6 +70,7 @@ export function NowPlaying() {
         if (trackId) return;
         player.current?.destroy();
         player.current = null;
+        loadedTrackRef.current = null;
         setOpen(false);
     }, [trackId]);
 
@@ -88,14 +94,20 @@ export function NowPlaying() {
     if (!track) return null;
 
     return (
-        <div className="relative flex min-w-0 items-center gap-3">
+        <div className="static flex min-w-0 items-center md:relative">
             <AnimatePresence mode="wait" initial={false}>
-                <m.a
+                <m.button
                     key={track.id}
-                    href={track.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex min-w-0 items-center gap-2 hover:underline"
+                    type="button"
+                    onClick={() => (open ? close() : setOpen(true))}
+                    aria-expanded={open}
+                    aria-controls="spotify-player"
+                    aria-label={
+                        open
+                            ? `Close Spotify player: ${track.name}`
+                            : `Play ${track.name} by ${track.artists.join(", ")}`
+                    }
+                    className="-my-1.5 flex min-w-0 items-center gap-2 py-1.5 text-left underline-offset-4 transition-transform duration-150 ease-out hover:underline active:scale-[0.98] md:my-0 md:py-0"
                     initial={{ opacity: 0, transform: "translateY(4px)" }}
                     animate={{ opacity: 1, transform: "translateY(0px)" }}
                     exit={{ opacity: 0, transform: "translateY(-4px)" }}
@@ -108,26 +120,15 @@ export function NowPlaying() {
                         <span className="font-semibold">{track.name}</span>{" "}
                         <span className="text-muted">{track.artists.join(", ")}</span>
                     </span>
-                </m.a>
+                </m.button>
             </AnimatePresence>
-
-            <button
-                type="button"
-                onClick={() => (open ? close() : setOpen(true))}
-                aria-expanded={open}
-                aria-controls="spotify-player"
-                className="flex shrink-0 items-center gap-1 uppercase underline-offset-4 transition-transform duration-150 ease-out hover:underline active:scale-[0.97]"
-            >
-                {open ? <PiX aria-hidden /> : <PiPlayFill aria-hidden />}
-                {open ? "Close" : "Listen"}
-            </button>
 
             <m.div
                 id="spotify-player"
                 role="dialog"
                 aria-label={`Spotify player: ${track.name}`}
                 inert={!open}
-                className="absolute bottom-full left-0 mb-3 w-[min(22rem,calc(100vw-2*var(--spacing-gutter)))] origin-bottom-left"
+                className="absolute inset-x-0 bottom-full mb-3 origin-bottom md:inset-x-auto md:left-0 md:w-[min(22rem,calc(100vw-2*var(--spacing-gutter)))] md:origin-bottom-left"
                 initial={false}
                 animate={open ? { opacity: 1, transform: "scale(1)" } : { opacity: 0, transform: "scale(0.96)" }}
                 transition={{ duration: open ? 0.2 : 0.15, ease: easeOut }}

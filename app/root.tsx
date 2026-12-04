@@ -15,7 +15,8 @@ import "./app.css";
 import { Intro } from "./components/intro";
 import { NowPlayingProvider } from "./components/planet/now-playing-context";
 import { Shell } from "./components/shell";
-import { personSchema, type RouteHandle } from "./lib/site";
+import { siteSchema } from "./lib/schema";
+import { type RouteHandle } from "./lib/site";
 import { easeOut } from "./lib/motion";
 import { siteOrigin } from "./lib/seo.server";
 import { bootScript, motionPaused, subscribeToMotionSetting } from "./lib/theme";
@@ -32,6 +33,7 @@ export const links: Route.LinksFunction = () => [
     { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
     { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
     { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+    { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "LLM summary" },
     { rel: "preload", href: "/fonts/NeueMontreal-Normal.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     { rel: "preload", href: "/fonts/NeueMontreal-ExtraLight.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     { rel: "preload", href: "/fonts/NeueMontrealMono-Normal.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
@@ -78,7 +80,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
                     <script
                         type="application/ld+json"
                         // Escaped so no value can close the tag early.
-                        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema(loaderData.origin)).replace(/</g, "\\u003c") }}
+                        dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema(loaderData.origin)).replace(/</g, "\\u003c") }}
                     />
                     <Intro />
                     <Shell command={command}>

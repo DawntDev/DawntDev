@@ -1,16 +1,18 @@
 import { m, type Variants } from "motion/react";
 import { PiArrowRight, PiArrowUpRight } from "react-icons/pi";
 import { Link } from "react-router";
+import { JsonLd } from "~/components/json-ld";
 import { useEntrance } from "~/components/page-transition";
 import { trajectory, type Milestone } from "~/data/trajectory";
 import { easeOut, rise } from "~/lib/motion";
+import { trajectoryPageSchema } from "~/lib/schema";
 import { pageMeta, type RouteHandle } from "~/lib/site";
 import type { Route } from "./+types/trajectory";
 
 export const handle: RouteHandle = { command: "python trajectory.py" };
 
 export const meta: Route.MetaFunction = (args) =>
-    pageMeta("Trajectory", "From self-taught Python scripts in 2022 to LLM agents, Formula SAE telemetry and community work at MexicoDev.", args);
+    pageMeta("Trajectory", "From self-taught Python scripts in 2022 to backend systems, Formula SAE telemetry and community work at MexicoDev.", args);
 
 // Each year draws its stretch of the timeline, then its milestones rise in.
 const chapter: Variants = {
@@ -28,12 +30,15 @@ export default function Trajectory() {
 
     return (
         <div>
+            <JsonLd build={trajectoryPageSchema} />
             <m.header variants={rise}>
-                <h1 className="text-3xl font-light tracking-tight md:text-4xl">Trajectory</h1>
-                <p className="mt-3 max-w-[60ch] text-muted">Where I am and how I got here, newest first.</p>
+                <h1 className="text-2xl font-light tracking-tight sm:text-3xl md:text-4xl">Trajectory</h1>
+                <p className="mt-2.5 max-w-[60ch] text-[15px] leading-relaxed text-muted sm:mt-3 sm:text-base">
+                    Where I am and how I got here, newest first.
+                </p>
             </m.header>
 
-            <ol className="mt-12 space-y-14">
+            <ol className="mt-10 space-y-10 md:mt-12 md:space-y-14">
                 {trajectory.map((item) => (
                     <m.li
                         key={item.year}
@@ -41,19 +46,21 @@ export default function Trajectory() {
                         initial={entrance ? "hidden" : false}
                         whileInView="show"
                         viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-                        className="grid gap-4 sm:grid-cols-[5rem_minmax(0,1fr)]"
+                        className="grid gap-3 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-4"
                     >
-                        <m.h2 variants={rise} className="font-mono text-sm text-muted tabular-nums sm:pt-1">{item.year}</m.h2>
-                        <div className="relative max-w-[62ch] pl-6">
+                        <m.h2 variants={rise} className="font-mono text-xs text-muted tabular-nums sm:pt-1 sm:text-sm">
+                            {typeof item.year === "number" ? <time dateTime={String(item.year)}>{item.year}</time> : item.year}
+                        </m.h2>
+                        <div className="relative max-w-[62ch] pl-5 sm:pl-6">
                             <m.span variants={line} aria-hidden="true" className="absolute inset-y-0 left-0 w-px origin-top bg-line" />
-                            <ul className="space-y-7">
+                            <ul className="space-y-6 sm:space-y-7">
                                 {item.milestones.map((milestone) => (
                                     <m.li key={milestone.title} variants={rise}>
                                         <p className="font-mono text-xs text-muted">[{milestone.kind}]</p>
-                                        <h3 className="mt-1 text-lg">
+                                        <h3 className="mt-1 text-base font-normal sm:text-lg">
                                             <MilestoneTitle milestone={milestone} />
                                         </h3>
-                                        <p className="mt-1 leading-relaxed text-muted">{milestone.detail}</p>
+                                        <p className="mt-1.5 text-[15px] leading-relaxed text-muted sm:mt-1 sm:text-base">{milestone.detail}</p>
                                     </m.li>
                                 ))}
                             </ul>

@@ -100,7 +100,7 @@ export function RunReplay() {
 
     return (
         <div ref={frame}>
-            <dl className="flex flex-wrap gap-x-8 gap-y-3 font-mono text-sm">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 font-mono text-sm sm:flex sm:flex-wrap sm:gap-x-8">
                 {channels.map((channel, index) => (
                     <div key={channel.key}>
                         <dt className="text-xs text-muted">{channel.label}</dt>

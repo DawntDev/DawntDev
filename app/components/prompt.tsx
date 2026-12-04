@@ -37,7 +37,7 @@ export function Prompt({ command }: { command: string }) {
     const [verb = "", ...args] = text.split(" ");
 
     return (
-        <p aria-hidden="true" translate="no" className="flex items-baseline gap-2 font-mono text-sm">
+        <p aria-hidden="true" translate="no" className="flex items-baseline gap-2 font-mono text-xs md:text-sm">
             <span className="text-muted">▶</span>
             <span>
                 <span className="font-semibold">{verb}</span>

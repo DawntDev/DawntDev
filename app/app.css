@@ -47,11 +47,6 @@
     --font-sans: "Neue Montreal", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "Neue Montreal Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-    /* Distance between the viewport edge and the display frame. */
-    --spacing-gutter: max(20px, 4vmin);
-    /* Distance between the viewport edge and the content inside the frame. */
-    --spacing-frame: calc(var(--spacing-gutter) * 2);
-
     /* Strong curves replace Tailwind's defaults, so `ease-out` utilities use them too. */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -75,9 +70,15 @@
     --color-line: var(--line);
     --color-danger: var(--danger);
     --color-spotify: #1db954;
+    /* Distance between the viewport edge and the display frame (tighter on phones). */
+    --spacing-gutter: var(--gutter);
+    /* Distance between the viewport edge and the content inside the frame. */
+    --spacing-frame: var(--frame);
 }
 
 :root {
+    --gutter: 10px;
+    --frame: 26px;
     --paper: #fafafa;
     --ink: #0a0a0a;
     --muted: #666666;
@@ -86,6 +87,13 @@
     /* Ink bleeding into paper: barely there, or bold text turns into a smudge. */
     --glow: 0 0 0.22em color-mix(in oklab, var(--ink) 22%, transparent);
     color-scheme: light;
+}
+
+@media (width >= 48rem) {
+    :root {
+        --gutter: max(20px, 4vmin);
+        --frame: calc(var(--gutter) * 2);
+    }
 }
 
 .dark {
@@ -299,11 +307,21 @@
 /* The car is the hero of the motorsports page; past the top of it, and on the
    project it belongs to, it steps back so the text over it reads. */
 [data-stage="quiet"] canvas[data-shape="car"] {
-    opacity: 0.18;
+    opacity: 0.14;
 }
 
 html:not([data-stage]) canvas[data-shape="car"] {
-    opacity: 0.4;
+    opacity: 0.24;
+}
+
+@media (width >= 48rem) {
+    [data-stage="quiet"] canvas[data-shape="car"] {
+        opacity: 0.18;
+    }
+
+    html:not([data-stage]) canvas[data-shape="car"] {
+        opacity: 0.4;
+    }
 }
 
 /* Dragging the empty space turns the car, so only the words keep their own cursor. */

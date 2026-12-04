@@ -22,7 +22,7 @@ OUT = Path(__file__).resolve().parent.parent / "public" / "og.png"
 # Strip the interface, keep the frame and the planet, and set the type that a
 # card needs: a name big enough to read in a chat preview.
 CARD = """
-    for (const selector of ['header', '.mt-8', 'nav[aria-label=Pages]', 'main', 'footer', '[class*="origin-bottom-left"]'])
+    for (const selector of ['header', '.mt-4', '.mt-5', '.mt-8', 'nav[aria-label=Pages]', 'main', 'footer', '[class*="origin-bottom-left"]'])
         document.querySelectorAll(selector).forEach((node) => node.remove());
     document.querySelector('canvas').style.opacity = '1';
 
@@ -33,7 +33,7 @@ CARD = """
       <h1 style="margin:0;font-weight:200;font-size:92px;line-height:0.95;letter-spacing:-0.03em;color:var(--ink)">Juan&nbsp;Manuel</h1>
       <p style="margin:22px 0 0;font-size:29px;color:var(--ink)">Software Developer</p>
       <p style="margin:44px 0 0;font-family:var(--font-mono);font-size:19px;line-height:1.9;color:var(--muted)">
-        LLM agents &middot; Formula SAE telemetry<br>Python &middot; TypeScript &middot; embedded
+        Backend systems &middot; Formula SAE telemetry<br>Python &middot; TypeScript &middot; embedded
       </p>`;
     document.body.appendChild(card);
 """

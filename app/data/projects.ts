@@ -43,27 +43,12 @@ export const projects: Project[] = [
             "Turns printed indigenous-language dictionary PDFs (Maya, Zapotec, Nahuatl and more) into structured MDF entries linguists can work with.",
         details: [
             "Detects text and scanned pages, falling back to Tesseract OCR automatically.",
-            "A LangGraph agent structures each page against a strict Pydantic schema and flags every AI-inferred field for review.",
+            "Structures each page against a strict Pydantic schema through LLM APIs and flags every AI-inferred field for review.",
             "Runs on OpenAI, Anthropic, Gemini or Mistral and quotes the cost before a job starts.",
         ],
-        stack: ["python", "fastapi", "pydantic", "langgraph", "llm-apis", "tesseract", "typescript", "react", "tailwind", "motion", "vite", "docker"],
+        stack: ["python", "fastapi", "pydantic", "llm-apis", "tesseract", "typescript", "react", "tailwind", "motion", "vite", "docker"],
         links: [{ label: "Repository", href: "https://github.com/DawntDev/mdf" }],
         collaborators: "Jesus Daniel Corona Alvarado",
-    },
-    {
-        slug: "sre-agent",
-        name: "SRE Incident Triage Agent",
-        year: 2026,
-        featured: true,
-        summary:
-            "Receives incident reports from an e-commerce store, triages them with code-aware retrieval and a multimodal LLM, then files a ticket and alerts the team.",
-        details: [
-            "A drop-in widget captures console logs, errors and screenshots from the storefront.",
-            "LangGraph pipeline: validate, triage, create ticket, notify, with NeMo Guardrails on the input.",
-            "Retrieval over the codebase with ChromaDB; traces and metrics through OpenTelemetry and Prometheus.",
-        ],
-        stack: ["python", "fastapi", "langgraph", "llm-apis", "chromadb", "postgresql", "sqlalchemy", "opentelemetry", "typescript", "react", "react-router", "tailwind", "motion", "docker"],
-        links: [{ label: "Repository", href: "https://github.com/DawntDev/sre-agent" }],
     },
     {
         slug: "mangareader",

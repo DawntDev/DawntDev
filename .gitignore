@@ -13,3 +13,8 @@
 # CAD exports: only the sampled point cloud in public/models belongs here.
 *.stl
 *.STL
+
+# Agent tooling
+/.agents/
+/.claude/
+/skills-lock.json

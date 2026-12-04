@@ -10,5 +10,7 @@ export default [
     route("api/now-playing", "routes/api.now-playing.ts"),
     route("robots.txt", "routes/robots.ts"),
     route("sitemap.xml", "routes/sitemap.ts"),
+    route("llms.txt", "routes/llms.ts"),
+    route("llms-full.txt", "routes/llms-full.ts"),
     route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

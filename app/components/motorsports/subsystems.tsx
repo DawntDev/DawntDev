@@ -23,7 +23,7 @@ export function Subsystems() {
     useEffect(() => () => setHighlight(null), []);
 
     return (
-        <ul className="mt-8 divide-y divide-line border-y border-line">
+        <ul className="mt-6 divide-y divide-line border-y border-line sm:mt-8">
             {subsystems.map((subsystem) => {
                 const isOpen = open === subsystem.id;
                 return (
@@ -40,7 +40,7 @@ export function Subsystems() {
                                 onClick={() => setOpen(isOpen ? null : subsystem.id)}
                                 onFocus={() => setHovered(subsystem.id)}
                                 onBlur={() => setHovered(null)}
-                                className="flex w-full items-baseline gap-3 py-3 text-left transition-colors duration-150"
+                                className="flex w-full items-baseline gap-3 py-3.5 text-left transition-colors duration-150 sm:py-3"
                             >
                                 <m.span
                                     aria-hidden="true"
@@ -51,16 +51,16 @@ export function Subsystems() {
                                 >
                                     <PiCaretRight className="size-3" />
                                 </m.span>
-                                <span className="text-lg">{subsystem.name}</span>
+                                <span className="text-base sm:text-lg">{subsystem.name}</span>
                                 <span className="ml-auto shrink-0 font-mono text-xs text-muted">
                                     {stateLabels[subsystem.state]}
                                 </span>
                             </button>
                         </h3>
                         <Collapse open={isOpen} id={`${subsystem.id}-detail`}>
-                            <div className="max-w-[56ch] pb-5 pl-6">
+                            <div className="max-w-[56ch] pb-5 pl-5 sm:pl-6">
                                 <m.p variants={collapseItem} className="font-mono text-xs text-muted">{subsystem.measures}</m.p>
-                                <m.p variants={collapseItem} className="mt-2 leading-relaxed">{subsystem.detail}</m.p>
+                                <m.p variants={collapseItem} className="mt-2 text-[15px] leading-relaxed sm:text-base">{subsystem.detail}</m.p>
                             </div>
                         </Collapse>
                     </li>

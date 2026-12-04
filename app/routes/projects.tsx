@@ -3,23 +3,65 @@ import { useAnimate } from "motion/react-mini";
 import { useRef, useState } from "react";
 import { PiX } from "react-icons/pi";
 import { useSearchParams } from "react-router";
+import { JsonLd } from "~/components/json-ld";
 import { ProjectList } from "~/components/projects/project-list";
 import { StackTree } from "~/components/projects/stack-tree";
 import { TechIcon } from "~/components/tech-icon";
 import { projects, projectsUsing, type Project } from "~/data/projects";
 import { groupOf, isTechId, techGroups, techIds, techs, type TechId } from "~/data/stack";
 import { collapseTransition, easeOut, moveTransition, rise } from "~/lib/motion";
-import { pageMeta, type RouteHandle } from "~/lib/site";
+import { breadcrumbs, pageUrl, personId, websiteId } from "~/lib/schema";
+import { pageMeta, profile, type RouteHandle } from "~/lib/site";
 import { motionPaused } from "~/lib/theme";
 import type { Route } from "./+types/projects";
 
 export const handle: RouteHandle = { command: "tree ./projects ./stack" };
 
 export const meta: Route.MetaFunction = (args) =>
-    pageMeta("Projects", "LLM agents, scraping APIs, an Android manga reader and more, with the stack behind each one.", args);
+    pageMeta("Projects", "Formula SAE telemetry, FastAPI microservices, scraping APIs, an Android manga reader and more, with the stack behind each one.", args);
 
 type View = "projects" | "stack";
 const views: View[] = ["projects", "stack"];
+
+function projectsPageSchema(origin: string) {
+    return {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                url: pageUrl(origin, "/projects"),
+                name: `Projects · ${profile.name}`,
+                description:
+                    "Software engineering projects by Juan Manuel Hernández Villarreal (Dawnt): FastAPI microservices, Formula SAE telemetry, Android apps and web tools.",
+                isPartOf: { "@id": websiteId(origin) },
+                author: { "@id": personId(origin) },
+                inLanguage: "en",
+                mainEntity: {
+                    "@type": "ItemList",
+                    numberOfItems: projects.length,
+                    itemListElement: projects.map((project, index) => ({
+                        "@type": "ListItem",
+                        position: index + 1,
+                        item: {
+                            "@type": "SoftwareSourceCode",
+                            name: project.name,
+                            description: project.summary,
+                            url: project.page ? pageUrl(origin, project.page) : project.links[0]?.href,
+                            codeRepository: project.links[0]?.href,
+                            programmingLanguage: project.stack.map((id) => techs[id].name),
+                            author: { "@id": personId(origin) },
+                            dateCreated: typeof project.year === "number" ? String(project.year) : undefined,
+                        },
+                    })),
+                },
+            },
+            breadcrumbs(origin, [
+                { name: "Home", path: "/" },
+                { name: "Projects", path: "/projects" },
+            ]),
+        ],
+    };
+}
 
 export default function Projects() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -75,9 +117,10 @@ export default function Projects() {
 
     return (
         <div>
+            <JsonLd build={projectsPageSchema} />
             <m.header variants={rise}>
-                <h1 className="text-3xl font-light tracking-tight md:text-4xl">Projects</h1>
-                <p className="mt-3 max-w-[60ch] text-muted">
+                <h1 className="text-2xl font-light tracking-tight sm:text-3xl md:text-4xl">Projects</h1>
+                <p className="mt-2.5 max-w-[60ch] text-[15px] leading-relaxed text-muted sm:mt-3 sm:text-base">
                     What I’ve built and the tools behind it. Pick a tool to see where I used it.
                 </p>
             </m.header>
@@ -85,7 +128,7 @@ export default function Projects() {
             <m.div
                 ref={switcher}
                 variants={rise}
-                className="sticky top-gutter z-10 mt-8 bg-paper pt-3 lg:hidden"
+                className="sticky top-gutter z-10 -mx-1 mt-6 bg-paper/95 px-1 pt-2 backdrop-blur-xs lg:hidden"
             >
                 <div role="group" aria-label="Show" className="flex gap-8 border-b border-line font-mono text-sm">
                     {views.map((option) => (
@@ -95,7 +138,7 @@ export default function Projects() {
                             aria-pressed={view === option}
                             aria-controls={`${option}-panel`}
                             onClick={() => show(option)}
-                            className="relative flex items-baseline gap-2 pb-2.5 text-muted transition-colors duration-150 aria-pressed:text-ink"
+                            className="relative flex items-baseline gap-2 py-2.5 text-muted transition-colors duration-150 aria-pressed:text-ink"
                         >
                             {option}/
                             <span className="text-xs tabular-nums">{count(option)}</span>
@@ -184,7 +227,7 @@ function FilterStatus({ selected, matches, onClear }: { selected: TechId | null;
                         transition={collapseTransition}
                         className="overflow-hidden"
                     >
-                        <div className="mb-10 flex items-center gap-3 border-b border-line pb-3 font-mono text-sm">
+                        <div className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line pb-3 font-mono text-sm md:mb-10">
                             <span aria-hidden="true" className="text-muted tabular-nums">
                                 {matches} of {projects.length} use
                             </span>

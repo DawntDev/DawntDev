@@ -1,4 +1,4 @@
-import { AnimatePresence, m, type Variants } from "motion/react";
+import { m, type Variants } from "motion/react";
 import type { ReactNode } from "react";
 import { collapseTransition, easeOut } from "~/lib/motion";
 
@@ -19,7 +19,11 @@ export const collapseItem: Variants = {
     open: { opacity: 1, transform: "translateX(0px)", transition: { duration: 0.2, ease: easeOut } },
 };
 
-/** Animated disclosure panel: grows open and shrinks closed. */
+/**
+ * Animated disclosure panel: grows open and shrinks closed.
+ * Kept mounted (with `inert` while closed) so SSR HTML retains full project,
+ * stack and subsystem details for search engines and AI crawlers.
+ */
 export function Collapse({ open, id, className, children }: {
     open: boolean;
     id?: string;
@@ -27,12 +31,16 @@ export function Collapse({ open, id, className, children }: {
     children: ReactNode;
 }) {
     return (
-        <AnimatePresence initial={false}>
-            {open ? (
-                <m.div key="panel" id={id} variants={panel} initial="closed" animate="open" exit="closed" className={className}>
-                    {children}
-                </m.div>
-            ) : null}
-        </AnimatePresence>
+        <m.div
+            id={id}
+            variants={panel}
+            initial={false}
+            animate={open ? "open" : "closed"}
+            inert={!open}
+            aria-hidden={!open}
+            className={className}
+        >
+            {children}
+        </m.div>
     );
 }
