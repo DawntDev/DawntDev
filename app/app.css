@@ -247,7 +247,56 @@
     mask-position: center;
 }
 
+/*
+ * Intro splash. Pure composited CSS (opacity + transform inside overflow-hidden)
+ * so it stays on the GPU while the page hydrates; bootScript skips it after the first view.
+ */
+.intro {
+    animation: intro-out 420ms var(--ease-out) 1500ms both;
+}
+
+.intro-line {
+    animation: intro-in 720ms var(--ease-out) both;
+}
+
+.intro-line-2 {
+    animation-delay: 90ms;
+}
+
+[data-intro="seen"] .intro {
+    display: none;
+}
+
+@keyframes intro-in {
+    from {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes intro-out {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .intro {
+        animation-duration: 200ms;
+        animation-delay: 900ms;
+    }
+
+    .intro-line {
+        animation-name: fade-in;
+        animation-duration: 200ms;
+    }
+
     .animate-caret {
         animation: none;
     }

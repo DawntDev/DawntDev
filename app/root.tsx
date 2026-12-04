@@ -14,6 +14,7 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import fontNormal from "./assets/fonts/NeueMontreal-Normal.woff2?url";
 import fontSemiBold from "./assets/fonts/NeueMontreal-SemiBold.woff2?url";
+import { Intro } from "./components/intro";
 import { NowPlayingProvider } from "./components/planet/now-playing-context";
 import { Shell } from "./components/shell";
 import { siteSchema } from "./lib/schema";
@@ -94,6 +95,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
                         // Escaped so no value can close the tag early.
                         dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema(loaderData.origin)).replace(/</g, "\\u003c") }}
                     />
+                    <Intro />
                     <Shell command={command}>
                         <Outlet />
                     </Shell>

@@ -4,8 +4,8 @@ const THEME_KEY = "color-theme";
 const MOTION_KEY = "motion";
 
 /**
- * Runs in <head> before first paint: applies the saved or system theme and the
- * saved motion preference.
+ * Runs in <head> before first paint: applies the saved or system theme, the
+ * saved motion preference, and skips the first-visit entrance once seen this session.
  */
 export const bootScript = `(() => {
     const root = document.documentElement;
@@ -14,6 +14,7 @@ export const bootScript = `(() => {
         const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         root.classList.toggle("dark", dark);
         if (localStorage.getItem("${MOTION_KEY}") === "paused") root.dataset.motion = "paused";
+        if (sessionStorage.getItem("intro-seen")) root.dataset.intro = "seen";
     } catch {}
 })();`;
 
