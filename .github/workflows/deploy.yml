@@ -65,6 +65,7 @@ jobs:
       - name: Construir el sitio estático
         env:
           STATIC_BUILD: "1"
+          VITE_STATIC: "1"
           SITE_URL: ${{ vars.SOYMXDEV_SITE_URL || 'https://me.dawnt-lab.dev' }}
         run: |
           pnpm build

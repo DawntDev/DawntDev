@@ -1,6 +1,6 @@
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useAnimate } from "motion/react-mini";
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import type { IconType } from "react-icons";
 import {
     PiCheck,
@@ -36,21 +36,51 @@ export async function action({ request }: Route.ActionArgs) {
 export default function Contact() {
     const fetcher = useFetcher<typeof action>();
     const form = useRef<HTMLFormElement>(null);
+    const isStatic = import.meta.env.VITE_STATIC === "1";
+    const [staticResult, setStaticResult] = useState<Awaited<ReturnType<typeof handleContact>> | null>(null);
     const busy = fetcher.state !== "idle";
-    const result = fetcher.data;
+    const result = isStatic ? staticResult : fetcher.data;
     const fieldErrors = result && !result.ok ? (result.fieldErrors ?? {}) : {};
     const [dirty, setDirty] = useState(false);
     const [sent, setSent] = useState(false);
 
     useEffect(() => {
-        if (fetcher.state !== "idle" || !result) return;
-        if (result.ok) {
+        if (isStatic || fetcher.state !== "idle" || !fetcher.data) return;
+        if (fetcher.data.ok) {
             setSent(true);
             setDirty(false);
         } else {
             form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
         }
-    }, [fetcher.state, result]);
+    }, [isStatic, fetcher.state, fetcher.data]);
+
+    // On static hosts (soymxdev) there is no Node action endpoint to handle POST;
+    // validate locally and open the visitor's mail client instead of hitting 405.
+    const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+        if (!isStatic) return;
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const name = String(data.get("name") ?? "").trim();
+        const email = String(data.get("email") ?? "").trim();
+        const message = String(data.get("message") ?? "").trim();
+        const errors: Partial<Record<"name" | "email" | "message", string>> = {};
+        if (!name) errors.name = "Add your name so I know who’s writing.";
+        else if (name.length > 100) errors.name = "Keep your name under 100 characters.";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter an email address I can reply to.";
+        if (message.length < 10) errors.message = "Write at least a sentence (10 characters).";
+        else if (message.length > 5000) errors.message = "Keep the message under 5,000 characters.";
+        if (Object.keys(errors).length > 0) {
+            setStaticResult({ ok: false, fieldErrors: errors });
+            queueMicrotask(() => form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
+            return;
+        }
+        setStaticResult({ ok: true });
+        setDirty(false);
+        setSent(true);
+        const subject = encodeURIComponent(`Portfolio message from ${name}`);
+        const body = encodeURIComponent(`${message}\n\n${name} <${email}>`);
+        window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+    };
 
     // Don't lose a half-written message to a stray click or tab close.
     useBeforeUnload(useCallback((event) => dirty && event.preventDefault(), [dirty]));
@@ -77,7 +107,7 @@ export default function Contact() {
                         <Sent key="sent" onWriteAnother={() => setSent(false)} />
                     ) : (
                         <m.div key="form" {...swap}>
-                            <fetcher.Form ref={form} method="post" noValidate onInput={() => setDirty(true)} className="mt-7 grid gap-5 md:mt-8 md:gap-6">
+                            <fetcher.Form ref={form} method="post" noValidate onSubmit={onSubmit} onInput={() => setDirty(true)} className="mt-7 grid gap-5 md:mt-8 md:gap-6">
                                 <Field label="Name" name="name" autoComplete="name" required maxLength={100} error={fieldErrors.name} attempt={result} />
                                 <Field label="Email" name="email" type="email" autoComplete="email" spellCheck={false} required error={fieldErrors.email} attempt={result} />
                                 <Field label="Message" name="message" multiline rows={6} required maxLength={5000} error={fieldErrors.message} attempt={result} />
