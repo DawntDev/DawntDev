@@ -8,7 +8,7 @@
     font-style: normal;
     font-weight: 200;
     font-display: swap;
-    src: url("/fonts/NeueMontreal-ExtraLight.woff2") format("woff2");
+    src: url("./assets/fonts/NeueMontreal-ExtraLight.woff2") format("woff2");
 }
 
 @font-face {
@@ -16,7 +16,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url("/fonts/NeueMontreal-Normal.woff2") format("woff2");
+    src: url("./assets/fonts/NeueMontreal-Normal.woff2") format("woff2");
 }
 
 @font-face {
@@ -24,7 +24,7 @@
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url("/fonts/NeueMontreal-SemiBold.woff2") format("woff2");
+    src: url("./assets/fonts/NeueMontreal-SemiBold.woff2") format("woff2");
 }
 
 @font-face {
@@ -32,7 +32,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url("/fonts/NeueMontrealMono-Normal.woff2") format("woff2");
+    src: url("./assets/fonts/NeueMontrealMono-Normal.woff2") format("woff2");
 }
 
 @font-face {
@@ -40,7 +40,7 @@
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url("/fonts/NeueMontrealMono-SemiBold.woff2") format("woff2");
+    src: url("./assets/fonts/NeueMontrealMono-SemiBold.woff2") format("woff2");
 }
 
 @theme {
@@ -247,58 +247,7 @@
     mask-position: center;
 }
 
-/*
- * Intro splash. Pure CSS so it stays smooth while the page hydrates; the
- * inline theme script sets data-intro="seen" to skip it after the first view.
- */
-.intro {
-    animation: intro-out 420ms var(--ease-out) 1500ms both;
-}
-
-.intro-line {
-    animation: intro-in 720ms var(--ease-out) both;
-}
-
-.intro-line + .intro-line {
-    animation-delay: 90ms;
-}
-
-[data-intro="seen"] .intro {
-    display: none;
-}
-
-@keyframes intro-in {
-    from {
-        opacity: 0;
-        transform: translateY(40%);
-        clip-path: inset(0 0 100% 0);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-        clip-path: inset(0 0 0 0);
-    }
-}
-
-@keyframes intro-out {
-    to {
-        opacity: 0;
-        visibility: hidden;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .intro {
-        animation-duration: 200ms;
-        animation-delay: 900ms;
-    }
-
-    .intro-line {
-        animation-name: fade-in;
-        animation-duration: 200ms;
-    }
-
     .animate-caret {
         animation: none;
     }

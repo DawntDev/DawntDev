@@ -72,110 +72,118 @@ export function Planet({ params, beat, boost, className }: PlanetProps) {
 
     useEffect(() => {
         const canvas = canvasRef.current;
-        const gl = canvas?.getContext("webgl2", {
-            alpha: true,
-            antialias: false,
-            premultipliedAlpha: true,
-            powerPreference: "low-power",
-        });
-        if (!canvas || !gl) return;
+        if (!canvas) return;
 
-        const program = createProgram(gl);
-        if (!program) return;
-        gl.useProgram(program);
-        gl.clearColor(0, 0, 0, 0);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        const uniform = Object.fromEntries(
-            UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
-        ) as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
+        let cancelled = false;
+        let cleanup = () => {};
 
-        const vao = gl.createVertexArray();
-        const buffer = gl.createBuffer();
-        const targetBuffer = gl.createBuffer();
-        const morphBuffer = gl.createBuffer();
-        gl.bindVertexArray(vao);
-        for (const [location, size, target] of [[0, 3, buffer], [1, 3, targetBuffer], [2, 2, morphBuffer]] as const) {
-            gl.bindBuffer(gl.ARRAY_BUFFER, target);
-            gl.enableVertexAttribArray(location);
-            gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
-        }
-        let rows = 0;
-        let dotCount = 0;
-        let dots = new Float32Array(0);
-        let carPoints: Float32Array | null = null;
-        // How far the car reaches, to fit it into the room the page gives it.
-        let carSpan = { radius: 1, height: 1 };
-        // Where the canvas sits on screen, for turning that room into canvas pixels.
-        let rect = new DOMRect();
+        const init = () => {
+            if (cancelled) return;
+            const gl = canvas.getContext("webgl2", {
+                alpha: true,
+                antialias: false,
+                premultipliedAlpha: true,
+                powerPreference: "low-power",
+            });
+            if (!gl) return;
 
-        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const current: PlanetParams = { ...inputs.current.params };
-        // Beat position the planet runs on: it advances every frame and eases toward the
-        // reported playhead, so a fresh sample from Spotify never makes the waves skip.
-        const pulse = { position: null as number | null, phase: 0, beat: -1 };
-        const bounce = { position: 0, velocity: 0, push: 0, pushAge: Infinity };
-        // One ripple per beat, each from its own spot; the newest is first.
-        const rippleOrigin = new Float32Array(RIPPLES * 3);
-        const rippleStrength = new Float32Array(RIPPLES);
-        let ink = readInk();
-        let time = 0;
-        let flow = 0;
-        let spin = 0.8;
-        let carSpin = 0.6;
-        let carSpinVelocity = 0;
-        let morph = 0;
-        let morphTarget = 0;
-        const highlight = new Float32Array([0, 0, 0, 1]);
-        let highlightMirror = 0;
-        let focus = 0;
+            const program = createProgram(gl);
+            if (!program) return;
+            gl.useProgram(program);
+            gl.clearColor(0, 0, 0, 0);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            const uniform = Object.fromEntries(
+                UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
+            ) as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
 
-        const draw = () => {
-            const { width, height } = canvas;
-            const size = Math.min(width, height);
-            const dpr = width / Math.max(canvas.clientWidth, 1);
-            const radius = size * RADIUS;
-            const car = carPlacement(currentCarFrame(), size, dpr, radius, rect, carSpan);
-            // The shape drifts from its corner to wherever the car goes as it becomes one.
-            const centerX = size * CENTER_X + (car.x - size * CENTER_X) * morph;
-            const centerY = size * CENTER_Y + (car.y - size * CENTER_Y) * morph;
-            gl.viewport(0, 0, width, height);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-            gl.uniform2f(uniform.uViewport, width, height);
-            gl.uniform2f(uniform.uCenter, centerX, centerY);
-            gl.uniform1f(uniform.uRadius, radius);
-            gl.uniform1f(uniform.uDotSize, DOT_SIZE * dpr);
-            gl.uniformMatrix3fv(uniform.uRotation, false, rotationMatrix(spin));
-            gl.uniform1f(uniform.uTime, time);
-            gl.uniform1f(uniform.uFlow, flow);
-            gl.uniform1f(uniform.uSeed, current.seed);
-            gl.uniform1f(uniform.uRelief, current.relief);
-            gl.uniform1f(uniform.uFrequency, current.frequency);
-            gl.uniform1f(uniform.uWarp, current.warp);
-            gl.uniform1f(uniform.uEnergy, current.energy);
-            gl.uniform1f(uniform.uKick, bounce.position);
-            gl.uniform3fv(uniform.uRippleOrigin, rippleOrigin);
-            gl.uniform1fv(uniform.uRippleStrength, rippleStrength);
-            gl.uniform1f(uniform.uBeatPhase, pulse.phase);
-            gl.uniform1f(uniform.uMorph, morph);
-            gl.uniformMatrix3fv(uniform.uCarRotation, false, rotationMatrix(carSpin, CAR_TILT, 0));
-            gl.uniform1f(uniform.uCarScale, car.scale);
-            // The dissolve travels with the shape: out of the corner, into the car.
-            gl.uniform4f(
-                uniform.uFade,
-                car.x * morph,
-                car.y * morph,
-                size * (FADE[0] + (CAR_FADE[0] - FADE[0]) * morph),
-                size * (FADE[1] + (CAR_FADE[1] - FADE[1]) * morph),
-            );
-            gl.uniform4fv(uniform.uHighlight, highlight);
-            gl.uniform2f(uniform.uHighlightMode, focus, highlightMirror);
-            gl.uniform3fv(uniform.uInk, ink);
-            // The car earns more presence than the ambient planet; CSS fades the layer up.
-            const shape = morph > 0.5 ? "car" : "planet";
-            if (canvas.dataset.shape !== shape) canvas.dataset.shape = shape;
-            gl.drawArrays(gl.POINTS, 0, dotCount);
-        };
+            const vao = gl.createVertexArray();
+            const buffer = gl.createBuffer();
+            const targetBuffer = gl.createBuffer();
+            const morphBuffer = gl.createBuffer();
+            gl.bindVertexArray(vao);
+            for (const [location, size, target] of [[0, 3, buffer], [1, 3, targetBuffer], [2, 2, morphBuffer]] as const) {
+                gl.bindBuffer(gl.ARRAY_BUFFER, target);
+                gl.enableVertexAttribArray(location);
+                gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
+            }
+            let rows = 0;
+            let dotCount = 0;
+            let dots = new Float32Array(0);
+            let carPoints: Float32Array | null = null;
+            // How far the car reaches, to fit it into the room the page gives it.
+            let carSpan = { radius: 1, height: 1 };
+            // Where the canvas sits on screen, for turning that room into canvas pixels.
+            let rect = new DOMRect();
+            let dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+            const current: PlanetParams = { ...inputs.current.params };
+            // Beat position the planet runs on: it advances every frame and eases toward the
+            // reported playhead, so a fresh sample from Spotify never makes the waves skip.
+            const pulse = { position: null as number | null, phase: 0, beat: -1 };
+            const bounce = { position: 0, velocity: 0, push: 0, pushAge: Infinity };
+            // One ripple per beat, each from its own spot; the newest is first.
+            const rippleOrigin = new Float32Array(RIPPLES * 3);
+            const rippleStrength = new Float32Array(RIPPLES);
+            let ink = readInk();
+            let time = 0;
+            let flow = 0;
+            let spin = 0.8;
+            let carSpin = 0.6;
+            let carSpinVelocity = 0;
+            let morph = 0;
+            let morphTarget = 0;
+            const highlight = new Float32Array([0, 0, 0, 1]);
+            let highlightMirror = 0;
+            let focus = 0;
+
+            const draw = () => {
+                const { width, height } = canvas;
+                if (width === 0 || height === 0) return;
+                const size = Math.min(width, height);
+                const radius = size * RADIUS;
+                const car = carPlacement(currentCarFrame(), size, dpr, radius, rect, carSpan);
+                // The shape drifts from its corner to wherever the car goes as it becomes one.
+                const centerX = size * CENTER_X + (car.x - size * CENTER_X) * morph;
+                const centerY = size * CENTER_Y + (car.y - size * CENTER_Y) * morph;
+                gl.viewport(0, 0, width, height);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+                gl.uniform2f(uniform.uViewport, width, height);
+                gl.uniform2f(uniform.uCenter, centerX, centerY);
+                gl.uniform1f(uniform.uRadius, radius);
+                gl.uniform1f(uniform.uDotSize, DOT_SIZE * dpr);
+                gl.uniformMatrix3fv(uniform.uRotation, false, rotationMatrix(spin));
+                gl.uniform1f(uniform.uTime, time);
+                gl.uniform1f(uniform.uFlow, flow);
+                gl.uniform1f(uniform.uSeed, current.seed);
+                gl.uniform1f(uniform.uRelief, current.relief);
+                gl.uniform1f(uniform.uFrequency, current.frequency);
+                gl.uniform1f(uniform.uWarp, current.warp);
+                gl.uniform1f(uniform.uEnergy, current.energy);
+                gl.uniform1f(uniform.uKick, bounce.position);
+                gl.uniform3fv(uniform.uRippleOrigin, rippleOrigin);
+                gl.uniform1fv(uniform.uRippleStrength, rippleStrength);
+                gl.uniform1f(uniform.uBeatPhase, pulse.phase);
+                gl.uniform1f(uniform.uMorph, morph);
+                gl.uniformMatrix3fv(uniform.uCarRotation, false, rotationMatrix(carSpin, CAR_TILT, 0));
+                gl.uniform1f(uniform.uCarScale, car.scale);
+                // The dissolve travels with the shape: out of the corner, into the car.
+                gl.uniform4f(
+                    uniform.uFade,
+                    car.x * morph,
+                    car.y * morph,
+                    size * (FADE[0] + (CAR_FADE[0] - FADE[0]) * morph),
+                    size * (FADE[1] + (CAR_FADE[1] - FADE[1]) * morph),
+                );
+                gl.uniform4fv(uniform.uHighlight, highlight);
+                gl.uniform2f(uniform.uHighlightMode, focus, highlightMirror);
+                gl.uniform3fv(uniform.uInk, ink);
+                // The car earns more presence than the ambient planet; CSS fades the layer up.
+                const shape = morph > 0.5 ? "car" : "planet";
+                if (canvas.dataset.shape !== shape) canvas.dataset.shape = shape;
+                gl.drawArrays(gl.POINTS, 0, dotCount);
+            };
 
         const step = (dt: number, now: number) => {
             const { params: target, beat: clock, boost: extra } = inputs.current;
@@ -340,58 +348,72 @@ export function Planet({ params, beat, boost, className }: PlanetProps) {
         };
         const unsubscribeShape = subscribeShape(readShape);
 
-        const resize = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-            rect = canvas.getBoundingClientRect();
-            canvas.width = Math.round(canvas.clientWidth * dpr);
-            canvas.height = Math.round(canvas.clientHeight * dpr);
-            // Keep the dot spacing constant on screen: bigger planets get more rows.
-            const radius = Math.min(canvas.clientWidth, canvas.clientHeight) * RADIUS;
-            const nextRows = Math.max(40, Math.min(240, Math.round((Math.PI * radius) / ROW_GAP)));
-            if (nextRows !== rows) {
-                rows = nextRows;
-                dots = sphereDots(rows, (2 * Math.PI * radius) / DOT_GAP);
-                dotCount = dots.length / 3;
-                gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-                gl.bufferData(gl.ARRAY_BUFFER, dots, gl.STATIC_DRAW);
-                uploadCarTargets();
-            }
-            draw();
-        };
-        const resizeObserver = new ResizeObserver(resize);
-        resizeObserver.observe(canvas);
+            const resize = () => {
+                // Read layout once before mutating canvas dimensions so the browser never
+                // forces a synchronous reflow between writes and reads.
+                rect = canvas.getBoundingClientRect();
+                const { width: cssWidth, height: cssHeight } = rect;
+                if (cssWidth === 0 || cssHeight === 0) return;
+                dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+                canvas.width = Math.round(cssWidth * dpr);
+                canvas.height = Math.round(cssHeight * dpr);
+                // Keep the dot spacing constant on screen: bigger planets get more rows.
+                const radius = Math.min(cssWidth, cssHeight) * RADIUS;
+                const nextRows = Math.max(40, Math.min(240, Math.round((Math.PI * radius) / ROW_GAP)));
+                if (nextRows !== rows) {
+                    rows = nextRows;
+                    dots = sphereDots(rows, (2 * Math.PI * radius) / DOT_GAP);
+                    dotCount = dots.length / 3;
+                    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+                    gl.bufferData(gl.ARRAY_BUFFER, dots, gl.STATIC_DRAW);
+                    uploadCarTargets();
+                }
+                draw();
+            };
+            const resizeObserver = new ResizeObserver(resize);
+            resizeObserver.observe(canvas);
 
-        // Theme changes recolor the dots; the motion switch pauses or resumes the loop.
-        const settingsObserver = new MutationObserver(() => {
-            ink = readInk();
+            // Theme changes recolor the dots; the motion switch pauses or resumes the loop.
+            const settingsObserver = new MutationObserver(() => {
+                ink = readInk();
+                start();
+            });
+            settingsObserver.observe(document.documentElement, { attributeFilter: ["class", "data-motion"] });
+
+            reducedMotion.addEventListener("change", start);
+            const onContextLost = (event: Event) => {
+                event.preventDefault();
+                cancelAnimationFrame(frame);
+            };
+            canvas.addEventListener("webglcontextlost", onContextLost);
+
+            readShape();
             start();
-        });
-        settingsObserver.observe(document.documentElement, { attributeFilter: ["class", "data-motion"] });
 
-        reducedMotion.addEventListener("change", start);
-        const onContextLost = (event: Event) => {
-            event.preventDefault();
-            cancelAnimationFrame(frame);
+            cleanup = () => {
+                cancelAnimationFrame(frame);
+                invalidate.current = () => {};
+                resizeObserver.disconnect();
+                settingsObserver.disconnect();
+                unsubscribeShape();
+                reducedMotion.removeEventListener("change", start);
+                canvas.removeEventListener("webglcontextlost", onContextLost);
+                gl.deleteBuffer(buffer);
+                gl.deleteBuffer(targetBuffer);
+                gl.deleteBuffer(morphBuffer);
+                gl.deleteVertexArray(vao);
+                gl.deleteProgram(program);
+            };
         };
-        canvas.addEventListener("webglcontextlost", onContextLost);
 
-        resize();
-        readShape();
-        start();
+        // Defer WebGL shader compile and initial sizing past first paint so hydration
+        // and LCP complete without forced reflows or GPU startup stalls.
+        const raf = requestAnimationFrame(init);
 
         return () => {
-            cancelAnimationFrame(frame);
-            invalidate.current = () => {};
-            resizeObserver.disconnect();
-            settingsObserver.disconnect();
-            unsubscribeShape();
-            reducedMotion.removeEventListener("change", start);
-            canvas.removeEventListener("webglcontextlost", onContextLost);
-            gl.deleteBuffer(buffer);
-            gl.deleteBuffer(targetBuffer);
-            gl.deleteBuffer(morphBuffer);
-            gl.deleteVertexArray(vao);
-            gl.deleteProgram(program);
+            cancelled = true;
+            cancelAnimationFrame(raf);
+            cleanup();
         };
     }, []);
 
@@ -505,10 +527,10 @@ function multiply(a: number[], b: number[]) {
 }
 
 function readInk(): [number, number, number] {
-    const hex = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
-    const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
-    if (!match) return [0.5, 0.5, 0.5];
-    return [parseInt(match[1]!, 16) / 255, parseInt(match[2]!, 16) / 255, parseInt(match[3]!, 16) / 255];
+    // Matches --ink in app.css (#f2f2f2 dark / #0a0a0a light) without triggering getComputedStyle.
+    return document.documentElement.classList.contains("dark")
+        ? [242 / 255, 242 / 255, 242 / 255]
+        : [10 / 255, 10 / 255, 10 / 255];
 }
 
 function createProgram(gl: WebGL2RenderingContext) {

@@ -2,6 +2,8 @@ import { m } from "motion/react";
 import type { IconType } from "react-icons";
 import { PiArrowRight, PiGithubLogo, PiInstagramLogo, PiLinkedinLogo, PiSpotifyLogo } from "react-icons/pi";
 import { Link } from "react-router";
+import mexicodevLogo from "~/assets/img/mexicodev.webp";
+import motorsportsLogo from "~/assets/img/motorsports.webp";
 import { JsonLd } from "~/components/json-ld";
 import { MdHeading } from "~/components/md-heading";
 import { easeOut, rise, stagger } from "~/lib/motion";
@@ -47,13 +49,13 @@ const craft = [
 const involvements = [
     {
         name: "MexicoDev",
-        logo: "/img/mexicodev.webp",
+        logo: mexicodevLogo,
         href: "https://discord.gg/n5fWMEzdj",
         body: "A Mexican developer community where I help people with programming questions and contribute to its open-source projects.",
     },
     {
         name: "UNAM Motorsports",
-        logo: "/img/motorsports.webp",
+        logo: motorsportsLogo,
         href: "/motorsports",
         body: "UNAM’s Formula SAE team. I lead data acquisition: CRONOS, the platform we run test campaigns on, and the ESP32 benches that test the car’s subsystems.",
     },

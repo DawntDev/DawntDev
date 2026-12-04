@@ -12,7 +12,11 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
-import { Intro } from "./components/intro";
+import fontExtraLight from "./assets/fonts/NeueMontreal-ExtraLight.woff2?url";
+import fontNormal from "./assets/fonts/NeueMontreal-Normal.woff2?url";
+import fontSemiBold from "./assets/fonts/NeueMontreal-SemiBold.woff2?url";
+import fontMonoNormal from "./assets/fonts/NeueMontrealMono-Normal.woff2?url";
+import fontMonoSemiBold from "./assets/fonts/NeueMontrealMono-SemiBold.woff2?url";
 import { NowPlayingProvider } from "./components/planet/now-playing-context";
 import { Shell } from "./components/shell";
 import { siteSchema } from "./lib/schema";
@@ -34,9 +38,11 @@ export const links: Route.LinksFunction = () => [
     { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
     { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "LLM summary" },
-    { rel: "preload", href: "/fonts/NeueMontreal-Normal.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-    { rel: "preload", href: "/fonts/NeueMontreal-ExtraLight.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-    { rel: "preload", href: "/fonts/NeueMontrealMono-Normal.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+    { rel: "preload", href: fontNormal, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+    { rel: "preload", href: fontExtraLight, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+    { rel: "preload", href: fontSemiBold, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+    { rel: "preload", href: fontMonoNormal, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+    { rel: "preload", href: fontMonoSemiBold, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -62,7 +68,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
     );
 }
 
-const loadMotionFeatures = () => import("./lib/motion-features").then((module) => module.default);
+// Load gesture & layout motion features on first user interaction rather than
+// downloading 28 KiB of unused JS during the initial static paint.
+const loadMotionFeatures = () =>
+    new Promise<typeof import("./lib/motion-features").default>((resolve) => {
+        const events = ["pointerdown", "pointermove", "keydown", "touchstart", "focusin"] as const;
+        const trigger = () => {
+            for (const event of events) window.removeEventListener(event, trigger, true);
+            void import("./lib/motion-features").then((module) => resolve(module.default));
+        };
+        for (const event of events) window.addEventListener(event, trigger, { capture: true, passive: true, once: true });
+    });
 
 export default function App({ loaderData }: Route.ComponentProps) {
     const { pathname } = useLocation();
@@ -82,7 +98,6 @@ export default function App({ loaderData }: Route.ComponentProps) {
                         // Escaped so no value can close the tag early.
                         dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema(loaderData.origin)).replace(/</g, "\\u003c") }}
                     />
-                    <Intro />
                     <Shell command={command}>
                         <Outlet />
                     </Shell>
