@@ -1,0 +1,1 @@
+import{S as e,t}from"./jsx-runtime-CBTEnbER.js";var n=t();function r({build:t}){let r=e(`root`)?.origin??``,i=JSON.stringify(t(r)).replace(/</g,`\\u003c`);return(0,n.jsx)(`script`,{type:`application/ld+json`,dangerouslySetInnerHTML:{__html:i}})}export{r as t};

@@ -1,0 +1,179 @@
+# Juan Manuel Hernández Villarreal (Dawnt / DawntDev) — Complete Portfolio Reference
+
+> Software Developer based in CDMX, México. Computer Engineering student at UNAM (Universidad Nacional Autónoma de México), Data Acquisition (DAQ) Lead at UNAM Motorsports (Formula SAE), and contributor at MexicoDev.
+
+- Website: https://me.dawnt-lab.dev
+- Summary index: https://me.dawnt-lab.dev/llms.txt
+- Email: me@dawnt-lab.dev
+- Location: CDMX, México
+
+## Core Engineering Areas
+- **Backend**: Python and FastAPI REST APIs, PostgreSQL via SQLAlchemy (including pgvector semantic search), event-driven microservices over Redis Streams, catalog scrapers, and self-hosted Docker services on Linux/Proxmox.
+- **Embedded & Telemetry**: C++ ESP32 firmware (PlatformIO) reading voltage, current and thermocouples over CAN, I²C and UART for Formula SAE validation benches.
+- **Interfaces**: TypeScript, React, React Router (SSR), Tailwind CSS and Motion for telemetry dashboards, campaign tools and web apps.
+
+## Projects
+### UNAM Motorsports DAQ (now)
+- Collaborators: the UNAM Motorsports DAQ team
+- Summary: Data acquisition for UNAM’s Formula SAE car. I lead the DAQ system: CRONOS, the platform the team plans and logs its test campaigns on, and the benches that test the car’s subsystems.
+- Detail: CRONOS runs in production for the team: FastAPI microservices, each locked to its own Postgres role, that only talk through Redis Streams events, with a React Router frontend. Deployed with Docker on my homelab behind a Cloudflare Tunnel.
+- Detail: Claude drafts each test campaign as tasks on the team agenda. Accepted deliverables are filed into a library with semantic search (pgvector and local multilingual embeddings), and the test log writes itself from them.
+- Detail: Battery cell discharge bench: ESP32 firmware reading voltage and temperature, a live FastAPI dashboard with 3D views, and Jupyter analysis of the discharge curves.
+- Detail: CAN bus bench: ESP32 firmware that sends and receives frames on a test bus.
+- Stack: Python, FastAPI, SQLAlchemy, PostgreSQL, Redis, LLM APIs, TypeScript, React Router, Tailwind CSS, Motion, Docker, Proxmox, C++, ESP32, PlatformIO, pandas, Jupyter
+- Links: Case study: https://me.dawnt-lab.dev/motorsports | UM-DAQ on GitHub: https://github.com/UM-DAQ
+
+### MangaReader (2023)
+
+- Summary: Android app for reading manga and webcomics, with offline downloads and a personal library.
+- Detail: Kotlin and Jetpack Compose with Material 3, Navigation, DataStore and Coil.
+- Detail: Backed by MangaReader Engine, a FastAPI service that scrapes and normalizes catalogs with Selenium and BeautifulSoup and stores them in PostgreSQL.
+- Stack: Kotlin, Jetpack Compose, Python, FastAPI, SQLAlchemy, PostgreSQL, Selenium, BeautifulSoup, Docker
+- Links: App: https://github.com/DawntDev/MangaReader-App | Engine: https://github.com/DawntDev/MangaReader-Engine
+
+### This portfolio (2026)
+
+- Summary: Server-rendered React Router app with a WebGL Perlin-noise planet that reacts to what I’m playing on Spotify.
+- Stack: TypeScript, React, React Router, Tailwind CSS, Motion, Vite, Docker
+- Links: Repository: https://github.com/DawntDev/DawntDev
+
+### MusicPlayer (2024)
+
+- Summary: Terminal music player written in C, with playlists grouped by genre.
+- Stack: C
+- Links: Repository: https://github.com/DawntDev/MusicPlayer
+
+### HTML-Render (2022)
+
+- Summary: API that renders HTML and CSS into images. Built to learn Flask.
+- Stack: Python, Flask, Selenium
+- Links: Repository: https://github.com/DawntDev/HTML-Render
+
+### EnhancedUI (2022)
+
+- Summary: Browser extension to customize the new-tab page.
+- Stack: TypeScript, React, Tailwind CSS, Motion, Vite
+- Links: Repository: https://github.com/DawntDev/EnhancedUI
+
+### Dictionary (2022)
+
+- Summary: Desktop app that looks up word meanings by scraping the web, plus spelling and syllable tools.
+- Stack: Python, BeautifulSoup
+- Links: Repository: https://github.com/DawntDev/Dictionary
+
+## UNAM Motorsports — Data Acquisition & CRONOS Case Study
+URL: https://me.dawnt-lab.dev/motorsports
+
+### Instrumented Subsystems
+- **Accumulator** (campaign run): Pack voltage, current and six thermocouples, once a second. The discharge bench below. An ESP32 reads the pack through an ADS1115 and the cells through MAX6675 thermocouples, a FastAPI dashboard shows the run as it happens, and the curves end up in a Jupyter notebook.
+- **CAN bus** (bench built): Frames between every node on the car. A two node bench, one ESP32 sending and another receiving, to get the wiring and the frame layout right before any of it goes on the car.
+- **Cooling** (planned): Coolant and surface temperatures around the radiator. Next campaign in the queue: characterize the sensors first, then run the loop under load.
+- **Suspension** (planned): Travel and loads at each corner. Planned once the car rolls: the sensors go on the corners and the data goes through the same pipeline.
+- **Aerodynamics** (planned): Pressure taps on the wings. Planned. The wings are where the team wants numbers instead of assumptions.
+
+### Recorded Battery Pack Discharge Run (./run.csv)
+- Duration: 34 minutes (3,616 samples at 1 Hz)
+- Pack voltage drop: 15.68 V to 6.19 V
+- Peak cell temperature: 76.8 °C (12 faulty thermocouple readings filtered out)
+- Energy delivered: 6.69 Ah / 68.4 Wh
+
+### CRONOS Platform Architecture
+- Production event-driven platform for planning and logging Formula SAE test campaigns, deployed on a self-hosted Proxmox homelab behind a Cloudflare Tunnel.
+- Production facts: 11 containers · 5 team accounts · 0 errors in the first 12 h · 6 bugs found on launch day
+- Service `identity` (owns users): Signs the JWT every other service verifies with the public key.
+- Service `agenda` (owns tasks): The team's task board, with a snapshot of who each task belongs to.
+- Service `biblioteca` (owns documentos): Deliverables, searchable by meaning through pgvector.
+- Service `pruebas` (owns pruebas): Test campaigns: plans them with Claude, then follows them to the log.
+- Service `notifier` (owns nothing): Sends the mail. Every event already carries its recipients.
+- Architecture decision — The database enforces the boundary: Each service owns its database with its own Postgres role, so one cannot read another's tables even by accident. What a service needs from another travels inside the event, already resolved.
+- Architecture decision — Events carry what the reader needs: A task keeps a snapshot of the name and mail of whoever it belongs to. That is what lets the notifier send mail without asking identity on every request.
+- Architecture decision — pgvector compiled on the image we already run: The official pgvector image is built on Debian. Moving a written data directory from musl to glibc reorders text indexes silently, so the extension is built on the same postgres:17-alpine instead.
+
+### Hardware Test Benches
+- **Battery cell discharge bench** (ESP32 · ADS1115 · MAX6675 thermocouples): Firmware on the board, a FastAPI dashboard with a 3D view of the pack, and notebooks that characterize each sensor before its numbers count. (https://github.com/UM-DAQ/test/tree/master/cells)
+- **CAN bus bench** (Two ESP32 boards · PlatformIO): A sender and a receiver, wired on a protoboard, to settle the bus before the harness exists. (https://github.com/UM-DAQ/test/tree/master/canbus)
+
+### Season Log
+- 2026-08-17 — CRONOS goes to production: Eleven containers on the homelab, behind a Cloudflare Tunnel.
+- 2026-02-26 — CAN bus bench: PlatformIO project with the sender and receiver firmware.
+- 2025-12-22 — Discharge test system: Bench, dashboard and analysis, structured as one repository.
+- 2025-10 — Joined the DAQ team: Started on the cells: instrumenting the bench and reading what it produced.
+
+## Technical Stack
+### languages
+- **Python**: My default language: APIs, scrapers, data pipelines and automation.
+- **TypeScript**: Everything that runs in a browser, including this site.
+- **Kotlin**: Native Android apps.
+- **C**: Low-level practice: memory, pointers and hand-rolled data structures.
+- **C++**: Firmware for the DAQ test benches, on ESP32 with the Arduino framework.
+- **Rust** (learning): Learning it on the side for systems work and fast CLIs. Nothing shipped yet.
+
+### web
+- **React**: Component model behind every web interface I build.
+- **React Router**: Full-stack React framework: loaders, actions and server rendering.
+- **Tailwind CSS**: Styling system for my recent web projects.
+- **Motion**: Interface animation in React: enter and exit transitions, layout, gestures.
+- **Vite**: Dev server and bundler for all my frontend work.
+
+### backend
+- **FastAPI**: Go-to for Python APIs: typed, async and self-documenting.
+- **Flask**: Where I learned to build APIs.
+- **Pydantic**: Typed schemas for API payloads and structured validation.
+- **SQLAlchemy**: ORM layer between Python services and PostgreSQL.
+- **PostgreSQL**: Default database for anything that needs to persist, pgvector included when search has to understand meaning.
+- **Redis**: Event bus between services with Redis Streams, so no service reads another one’s database.
+- **LLM APIs**: OpenAI, Anthropic, Gemini and Mistral behind one interface, picked per task and cost.
+
+### data
+- **pandas**: Cleaning and reshaping sensor logs and tabular data.
+- **NumPy**: Numerical work under most of my data code.
+- **scikit-learn**: Classic models for quick baselines and analysis.
+- **Plotly**: Interactive charts for exploring telemetry.
+- **Jupyter**: Scratchpad for analysis before it turns into code.
+
+### automation
+- **BeautifulSoup**: HTML parsing for scrapers.
+- **Selenium**: Browser automation for pages that only render with JavaScript.
+- **Playwright**: Modern browser automation and end-to-end checks.
+
+### mobile
+- **Jetpack Compose**: Declarative UI for Android.
+
+### embedded
+- **ESP32**: Microcontroller behind the DAQ test benches: ADCs, thermocouples and a CAN transceiver.
+- **PlatformIO**: Builds and flashes the bench firmware, with one config per board.
+
+### infra
+- **Git**: Version control for everything I write.
+- **Docker**: Packaging services so they run the same on my laptop and on a server.
+- **Linux**: Daily driver for development and self-hosting.
+- **Proxmox**: Hypervisor for my homelab: VMs and containers for self-hosted services.
+- **OpenTelemetry**: Traces and metrics to see what a service is doing in production.
+
+## Trajectory
+### now
+- [team] **Leading data acquisition at UNAM Motorsports**: I lead the DAQ system for the Formula SAE car: CRONOS, the platform the team has planned and logged its test campaigns on since August, and the ESP32 benches that measure each subsystem. (https://me.dawnt-lab.dev/motorsports)
+- [study] **Studying at UNAM**: Universidad Nacional Autónoma de México.
+- [community] **Helping out at MexicoDev**: Answering programming questions and contributing to the community’s open-source projects. (https://discord.gg/n5fWMEzdj)
+
+### 2025
+- [team] **Joined the DAQ team at UNAM Motorsports**: UNAM Motorsports builds a Formula SAE car every season, and data acquisition is the group that makes it measurable: the accumulator, the CAN bus, cooling, suspension and the wings, so the team decides on numbers rather than on how the car feels. I started on the cells in October. (https://me.dawnt-lab.dev/motorsports)
+
+### 2024
+- [study] **Started at the Facultad de Ingeniería, UNAM**: Computer engineering, two years after teaching myself to code.
+
+### 2023
+- [cert] **Finished Oracle Next Education, back-end track**: Oracle and Alura’s back-end program, cohort T5, completed in October.
+
+### 2022
+- [learn] **Started programming, self-taught**: Python desktop apps and web scraping, starting with Dictionary. (https://me.dawnt-lab.dev/projects#dictionary)
+
+## Contact & Official Profiles
+- Direct email: me@dawnt-lab.dev
+- Contact page: https://me.dawnt-lab.dev/contact
+- GitHub: https://github.com/DawntDev
+- LinkedIn: https://www.linkedin.com/in/dawntdev/
+- Instagram: https://www.instagram.com/dawntdev
+- Spotify: https://open.spotify.com/user/jmanuelhv9
+- MexicoDev Discord: https://discord.gg/n5fWMEzdj
+- Codewars: https://www.codewars.com/users/Dawnt

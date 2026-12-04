@@ -1,0 +1,31 @@
+# Juan Manuel Hernández Villarreal (Dawnt / DawntDev)
+
+> Software Developer in CDMX, México, studying Computer Engineering at UNAM and leading Data Acquisition (DAQ) at UNAM Motorsports. Builds Python/FastAPI backends, TypeScript/React interfaces and ESP32 embedded telemetry benches.
+
+## Quick Facts
+- Full name: Juan Manuel Hernández Villarreal (online handle: Dawnt / DawntDev)
+- Role: Software Developer; Data Acquisition Lead at UNAM Motorsports (Formula SAE)
+- Education: Computer Engineering, Facultad de Ingeniería, Universidad Nacional Autónoma de México (UNAM)
+- Location: CDMX, México
+- Email: me@dawnt-lab.dev
+- Community: Contributor and mentor at MexicoDev
+- Complete dossier: [llms-full.txt](https://me.dawnt-lab.dev/llms-full.txt)
+
+## Pages
+- [About (Juan Manuel)](https://me.dawnt-lab.dev/): Overview, engineering areas (backend, embedded, interfaces) and current affiliations.
+- [Projects & Tech Stack](https://me.dawnt-lab.dev/projects): 7 software projects with architecture notes, repositories and interactive stack filter.
+- [UNAM Motorsports DAQ & CRONOS](https://me.dawnt-lab.dev/motorsports): Formula SAE data acquisition case study, CRONOS event-driven microservices platform, ESP32 benches and recorded 34-minute discharge telemetry.
+- [Trajectory](https://me.dawnt-lab.dev/trajectory): Timeline from self-taught Python in 2022 to UNAM, MexicoDev and UNAM Motorsports.
+- [Contact](https://me.dawnt-lab.dev/contact): Contact form, direct email (me@dawnt-lab.dev) and official profiles.
+
+## Featured Projects
+- [UNAM Motorsports DAQ](https://me.dawnt-lab.dev/motorsports) (now): Data acquisition for UNAM’s Formula SAE car. I lead the DAQ system: CRONOS, the platform the team plans and logs its test campaigns on, and the benches that test the car’s subsystems.
+- [MangaReader](https://github.com/DawntDev/MangaReader-App) (2023): Android app for reading manga and webcomics, with offline downloads and a personal library.
+
+## Official Profiles
+- [GitHub](https://github.com/DawntDev)
+- [LinkedIn](https://www.linkedin.com/in/dawntdev/)
+- [Instagram](https://www.instagram.com/dawntdev)
+- [Spotify](https://open.spotify.com/user/jmanuelhv9)
+- [MexicoDev Discord](https://discord.gg/n5fWMEzdj)
+- [Codewars](https://www.codewars.com/users/Dawnt)

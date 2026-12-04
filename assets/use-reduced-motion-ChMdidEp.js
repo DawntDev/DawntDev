@@ -1,0 +1,1 @@
+import{Q as e,X as t}from"./jsx-runtime-CBTEnbER.js";import{D as n,E as r,O as i}from"./motion-B-SeAsZH.js";var a=e(t(),1);function o(){!n.current&&r();let[e]=(0,a.useState)(i.current);return e}export{o as t};

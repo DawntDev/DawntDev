@@ -1,0 +1,1 @@
+import{i as e}from"./AnimatePresence-ChuBsKGn.js";function t(t,n){let r=t?.[n]??t?.default??t;return r===t?r:e(r,t)}export{t};
